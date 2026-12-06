@@ -121,7 +121,7 @@ export function EstudoA({ participanteId }: { participanteId: string }) {
       <main id="conteudo-principal" tabIndex={-1} className={`max-w-2xl mx-auto px-5 py-10 space-y-6 ${(!sessao && consultaConfirmada) || sessao?.situacao === 'CONCLUIDA' ? 'lg:max-w-6xl lg:px-8 lg:py-12' : ''}`}>
         {!protegida && <Link to="/inicio" className="inline-flex min-h-11 items-center underline">Voltar ao início</Link>}
         <h1 ref={tituloRef} tabIndex={-1} className="text-2xl font-semibold">
-          {ativa ? 'Em andamento' : rodada.estado === 'interrompida' ? 'Tentativa interrompida' : 'Estudo de percepção temporal'}
+          {ativa ? 'Em andamento' : rodada.estado === 'interrompida' ? 'Tentativa interrompida' : 'Estudo de percepção temporal simples'}
         </h1>
         {erro && <p role="alert" className="rounded-xl border border-red-700 p-4">{erro} <button className="underline min-h-11" onClick={() => void carregar()}>Consultar sessão</button></p>}
         {carregando ? <IndicadorCarregamento mensagem="Consultando sessão..." /> : !consultaConfirmada ? null : !sessao ? (
