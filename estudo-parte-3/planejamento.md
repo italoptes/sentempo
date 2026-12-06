@@ -1,6 +1,6 @@
 # Sentempo — planejamento do estudo, parte 3
 
-**Última atualização: 6 de dezembro de 2026. Status: gerador, persistência, API e fluxo do participante integrados. Administração e exportação audiovisual pendentes. Coleta oficial não iniciada.**
+**Última atualização: 6 de dezembro de 2026. Status: fluxo do participante, administração e exportação audiovisual implementados. Aguardando revisão e piloto; coleta oficial não iniciada.**
 
 Trabalho acompanhado na [issue #5](https://github.com/italoptes/sentempo/issues/5), na branch local `codex/5-estudo-parte-3`.
 
@@ -75,17 +75,30 @@ Os estudos terão progresso e conclusão independentes. O modo livre continua se
 
 O cartão audiovisual abre `/estudo-audiovisual` e permite participar, continuar ou consultar a participação concluída conforme a sessão real. Uma visita à página não cria sessão: a criação exige consentimento, declaração sobre fones e confirmação de que o teste de áudio foi ouvido em volume confortável. O estudo simples permanece em `/estudo-a`.
 
-O plano persistido identifica versão, participante, condição sonora, condição visual, ID OASIS, alvo, bloco e ordem. A exportação ainda será implementada e deverá usar participante pseudonimizado e incluir os resultados. Troca de aba, saída ou falha relevante de imagem ou áudio cancela a medição sem enviar resultado parcial; a retomada preserva a posição planejada. A nova versão é identificada por `ESTUDO_AUDIOVISUAL_V1`.
+O plano persistido identifica versão, participante, condição sonora, condição visual, ID OASIS, alvo, bloco e ordem. A exportação usa participante pseudonimizado e inclui os resultados confirmados. Troca de aba, saída ou falha relevante de imagem ou áudio cancela a medição sem enviar resultado parcial; a retomada preserva a posição planejada. A nova versão é identificada por `ESTUDO_AUDIOVISUAL_V1`.
 
 Se a confirmação de salvamento for perdida, a interface consulta o servidor antes de permitir recomeçar. Uma tentativa já confirmada não é reenviada. Questionários e pausas pendentes reaparecem na retomada. Após o questionário final, a interface exibe uma tabela das 36 estimativas com condição sonora, condição visual, alvo e erros relativos, sem anunciar desbloqueio do modo livre.
 
 A API usa tabelas próprias para sessões, tentativas e respostas dos blocos. O servidor só aceita o resultado da próxima posição, após as perguntas pendentes e a liberação do bloco. Salvar novamente ou enviar uma posição de outra sessão é rejeitado. Duração e métricas são reveladas apenas após o questionário final, inclusive quando pulado. Confiança, agradabilidade e ansiedade são autorrelatos sobre a tarefa ou o bloco; não medem diretamente a ativação provocada por cada foto.
 
+## Administração e base de análise
+
+A nova aba **Estudo audiovisual** foi adicionada ao painel autenticado, mantendo as abas Pesquisa e Modo livre e seus relatórios. Ela segue o padrão atual: **análise principal apenas de sessões completas** e **acompanhamento de todas as tentativas confirmadas**, incluindo parciais, em tabela separada e identificada. A escolha final foi manter esse comportamento existente, sem criar um critério novo para o audiovisual.
+
+As tabelas cruzam som, condição visual e alvo nas 36 combinações, com quantidade de observações, participantes e médias dos erros assinados e absolutos, em ms e percentuais. O filtro de som afeta as tabelas; a paginação afeta apenas a lista de sessões, não as médias. Combinações sem dados têm média ausente, não zero. Ao abrir uma sessão, é possível consultar os resultados parciais, IDs das imagens, configuração, respostas e perguntas pendentes. Não foram adicionadas ações de exclusão ou reinício da pesquisa.
+
+Rotas exclusivas, com autenticação administrativa:
+
+- `GET /api/administracao/estudo-audiovisual?pagina=1&tamanho=10`: resumo, análise, acompanhamento e sessões paginadas da versão atual.
+- `GET /api/administracao/estudo-audiovisual/exportacao.csv`: uma linha por tentativa confirmada, incluindo sessões em andamento e identificando seu estado.
+
+O CSV usa UTF-8 com BOM, separador `;`, ponto decimal, três casas em ms e seis nos erros percentuais. Inclui UUID do participante, versão, sessão, sequência, rotação, bloco, ordem, som, condição visual, ID OASIS, alvo, resultados, contexto e questionários. Não inclui nome ou código de acesso. Campos vazios representam ausência: os marcos de resposta distinguem pergunta pendente de recusa. Agradabilidade e ansiedade são respostas do bloco, repetidas nas linhas correspondentes; não devem ser contadas como respostas independentes por tentativa. Comentários são protegidos contra interpretação como fórmula na exportação, sem alterar o texto armazenado.
+
 ## O que falta antes da coleta oficial
 
 - Confirmar com o professor o protocolo e a análise, incluindo público, amostra e critérios de inclusão e exclusão.
 - Revisar com o professor as instruções implementadas e o consentimento; os questionários existentes foram mantidos e não haverá treino adicional.
-- Implementar administração e exportação da nova versão.
+- Validar o fluxo completo e o CSV com a equipe antes do piloto.
 - Fazer um piloto para verificar duração, cansaço, funcionamento técnico e percepção das imagens pelo público. Identificar seus dados separadamente da coleta oficial.
 
 A seleção das imagens está definida, mas não comprova que elas produzirão os mesmos estados emocionais em todas as pessoas. Conteúdo, cor e complexidade também variam; diferenças entre grupos não demonstrarão, sozinhas, um efeito exclusivo da ativação. Com uma tentativa por combinação e apenas três imagens por categoria, a avaliação da consistência individual e a generalização para outras imagens também são limitadas.
@@ -128,6 +141,12 @@ Integrados consentimento, teste de áudio, tentativas com e sem foto, questioná
 
 Verificação: 64 testes do frontend aprovados, além de lint e build. O carregamento e a decodificação das imagens, interrupções e recuperação de confirmação são cobertos por testes próprios. Uma participação completa de 36 tentativas foi conferida no Chrome com API real e PostgreSQL descartável, incluindo interrupção, recarga da página, perguntas, pausas e encerramento. Nas larguras de 1.440 e 390 px, o botão Finalizar manteve a posição com e sem imagem. As cópias das nove fotos foram verificadas contra os originais selecionados. Essa conferência com perfil fictício não é piloto científico nem altera a base da pesquisa.
 
+## Implementação — quinta rodada
+
+Adicionada a aba administrativa audiovisual, com estatísticas, acompanhamento parcial, detalhes de sessões, paginação e exportação CSV. Os componentes e serviços antigos foram preservados; o painel principal recebeu apenas a nova aba e o encaminhamento de sua exportação. Nenhuma alteração de estrutura do banco foi necessária nesta rodada.
+
+Verificação: 68 testes do frontend aprovados, lint e build concluídos; suíte completa do backend aprovada em SQLite e 89 testes aprovados em PostgreSQL descartável. Os testes verificam que dados audiovisuais não alteram os relatórios e CSV antigos e que resultados parciais continuam ocultos na API pública do participante. A conferência no Chrome, em desktop e celular, usou 12 sessões fictícias para validar detalhes completos e parciais, filtro, paginação, navegação entre as três abas e download real do CSV autenticado.
+
 ## Histórico de decisões
 
 | Data | Decisão |
@@ -139,3 +158,4 @@ Verificação: 64 testes do frontend aprovados, além de lint e build. O carrega
 | 06/12/2026 | Aprovados o nome “Estudo de percepção temporal audiovisual”, seu destaque na tela inicial e a seção “Outras experiências” com o estudo simples e o modo livre. Mantido o desbloqueio do jogo pela conclusão do estudo simples. Implementada a apresentação, com participação ainda indisponível. |
 | 06/12/2026 | Aprovados o contador exclusivo do audiovisual e o ciclo de 18 alocações. Mantidos os questionários atuais após revisão. Implementados persistência, API, resultados e etapas da sessão, com migração aditiva e testes em SQLite e PostgreSQL. |
 | 06/12/2026 | Aprovada a participação sem tentativa extra de treino. Integrado o fluxo audiovisual completo do participante, com preparação das fotos antes da medição, recuperação de interrupções e resultados somente no encerramento. |
+| 06/12/2026 | Implementado o painel audiovisual em nova aba, seguindo a orientação final de manter o padrão existente: análise de completas, acompanhamento incluindo parciais, detalhes e CSV próprio. Preservados os painéis anteriores. |

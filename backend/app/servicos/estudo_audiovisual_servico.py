@@ -169,8 +169,8 @@ class EstudoAudiovisualServico:
         return self.obter(participante_id)
 
     @staticmethod
-    def resposta(sessao: SessaoAudiovisual) -> SessaoAudiovisualResposta:
-        revelar = sessao.concluida_em is not None
+    def resposta(sessao: SessaoAudiovisual, administrativo: bool = False) -> SessaoAudiovisualResposta:
+        revelar = administrativo or sessao.concluida_em is not None
         pendente = EstudoAudiovisualServico.pendente(sessao)
         posicoes = [PosicaoAudiovisualResposta(
             id=t.id, ordem=t.ordem, bloco=t.bloco,

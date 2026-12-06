@@ -12,6 +12,11 @@ import { AdministracaoEstudo } from '../componentes/AdministracaoEstudo';
 import { AdministracaoLivre } from '../componentes/AdministracaoLivre';
 import { baixarCSV } from '../servicos/administracao';
 import { BarraSuperior } from '../componentes/BarraSuperior';
+import { AdministracaoAudiovisual } from '../componentes/AdministracaoAudiovisual';
+import { baixarCSVAudiovisual } from '../servicos/administracao_audiovisual';
+
+const AREAS = [['PESQUISA', 'Pesquisa'], ['LIVRE', 'Modo livre'], ['AUDIOVISUAL', 'Estudo audiovisual']] as const;
+type AreaAdministracao = typeof AREAS[number][0];
 
 // ─── Login ─────────────────────────────────────────────────────────────────────
 function TelaLogin({
@@ -104,7 +109,7 @@ export function Administracao() {
     carregarParticipantes,
   } = usarAdministracao();
 
-  const [area, definirArea] = useState<'PESQUISA' | 'LIVRE'>('PESQUISA');
+  const [area, definirArea] = useState<AreaAdministracao>('PESQUISA');
   const [atualizacao, definirAtualizacao] = useState(0);
   const [erroExportacao, definirErroExportacao] = useState<string | null>(null);
   const [exportando, definirExportando] = useState(false);
@@ -176,25 +181,25 @@ export function Administracao() {
           <p className="text-sm text-texto-secundario">Consulte os resultados e exporte a base selecionada.</p>
         </div>
         <div role="tablist" aria-label="Áreas da administração" className="flex border-b border-destaque-claro">
-          {([['PESQUISA', 'Pesquisa'], ['LIVRE', 'Modo livre']] as const).map(([id, rotulo], indice) => (
+          {AREAS.map(([id, rotulo], indice) => (
             <button key={id} id={`aba-${id}`} role="tab" type="button" aria-selected={area === id} aria-controls={`painel-${id}`} tabIndex={area === id ? 0 : -1} disabled={exportando}
               onClick={() => { definirArea(id); setDetalhe(null); definirErroExportacao(null); }}
               onKeyDown={e => {
-                let destino: 'PESQUISA' | 'LIVRE' | null = null;
-                if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') destino = indice === 0 ? 'LIVRE' : 'PESQUISA';
+                let destino: AreaAdministracao | null = null;
+                if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') destino = AREAS[(indice + (e.key === 'ArrowRight' ? 1 : -1) + AREAS.length) % AREAS.length][0];
                 if (e.key === 'Home') destino = 'PESQUISA';
-                if (e.key === 'End') destino = 'LIVRE';
+                if (e.key === 'End') destino = 'AUDIOVISUAL';
                 if (destino) { e.preventDefault(); definirArea(destino); setDetalhe(null); definirErroExportacao(null); document.getElementById(`aba-${destino}`)?.focus(); }
               }}
-              className={`min-h-14 flex-1 border-b-3 px-6 text-sm font-semibold transition-colors sm:flex-none ${area === id ? 'border-destaque text-principal bg-destaque-claro/20' : 'border-transparent text-texto-secundario hover:text-principal hover:bg-branco'} disabled:opacity-50`}>
+              className={`min-h-14 min-w-0 flex-1 border-b-3 px-3 text-sm font-semibold transition-colors sm:flex-none sm:px-6 ${area === id ? 'border-destaque text-principal bg-destaque-claro/20' : 'border-transparent text-texto-secundario hover:text-principal hover:bg-branco'} disabled:opacity-50`}>
               {rotulo}
             </button>
           ))}
         </div>
         <section aria-label="Controles do painel" className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
-            <h2 className="text-lg font-semibold">{area === 'PESQUISA' ? 'Resultados da pesquisa' : 'Resultados dos jogos'}</h2>
-            <p className="text-sm text-texto-secundario">{area === 'PESQUISA' ? 'Sessões guiadas e respostas aos questionários.' : 'Todos os modos de jogo, incluindo o clássico e os desafios personalizados.'}</p>
+            <h2 className="text-lg font-semibold">{area === 'AUDIOVISUAL' ? 'Resultados do estudo audiovisual' : area === 'PESQUISA' ? 'Resultados da pesquisa' : 'Resultados dos jogos'}</h2>
+            <p className="text-sm text-texto-secundario">{area === 'AUDIOVISUAL' ? 'Pesquisa com sons e imagens, separada dos demais modos.' : area === 'PESQUISA' ? 'Sessões guiadas e respostas aos questionários.' : 'Todos os modos de jogo, incluindo o clássico e os desafios personalizados.'}</p>
           </div>
             <div className="grid grid-cols-2 gap-2 sm:flex">
               <button type="button" onClick={() => definirAtualizacao(a => a + 1)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-destaque-claro px-4 text-sm font-medium transition-colors hover:bg-fundo">
@@ -205,7 +210,10 @@ export function Administracao() {
                 if (!token) return;
                 definirExportando(true);
                 definirErroExportacao(null);
-                try { await baixarCSV(token, area === 'LIVRE' ? 'LIVRE' : 'ESTUDO_A'); }
+                try {
+                  if (area === 'AUDIOVISUAL') await baixarCSVAudiovisual(token);
+                  else await baixarCSV(token, area === 'LIVRE' ? 'LIVRE' : 'ESTUDO_A');
+                }
                 catch (e) { definirErroExportacao(e instanceof Error ? e.message : 'Falha na exportação'); }
                 finally { definirExportando(false); }
               }} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-destaque px-4 text-sm font-semibold transition-colors hover:bg-[#00a890] disabled:opacity-50">
@@ -217,6 +225,9 @@ export function Administracao() {
         {erroExportacao && <p role="alert" className="text-sm text-red-700">{erroExportacao}</p>}
         <div id="painel-PESQUISA" role="tabpanel" aria-labelledby="aba-PESQUISA" hidden={area !== 'PESQUISA'} tabIndex={0}>
           {token && area === 'PESQUISA' && <AdministracaoEstudo key={`pesquisa-${atualizacao}`} token={token} />}
+        </div>
+        <div id="painel-AUDIOVISUAL" role="tabpanel" aria-labelledby="aba-AUDIOVISUAL" hidden={area !== 'AUDIOVISUAL'} tabIndex={0}>
+          {token && area === 'AUDIOVISUAL' && <AdministracaoAudiovisual key={`audiovisual-${atualizacao}`} token={token} />}
         </div>
         <div id="painel-LIVRE" role="tabpanel" aria-labelledby="aba-LIVRE" hidden={area !== 'LIVRE'} tabIndex={0} className="space-y-6">
         {token && area === 'LIVRE' && <AdministracaoLivre key={`livre-${atualizacao}`} token={token} />}

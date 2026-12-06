@@ -5,7 +5,7 @@ from slowapi.errors import RateLimitExceeded
 from app.nucleo.configuracoes import obter_configuracoes
 from app.nucleo.limitador import handler_limite_excedido, limitador
 from app.nucleo.logs import configurar_logs
-from app.rotas import administracao, estudo, estudo_audiovisual, modo_livre, participantes, saude, tentativas
+from app.rotas import administracao, administracao_audiovisual, estudo, estudo_audiovisual, modo_livre, participantes, saude, tentativas
 
 
 configurar_logs()
@@ -37,3 +37,4 @@ aplicacao.include_router(modo_livre.roteador, prefix="/api")
 aplicacao.include_router(administracao.roteador, prefix="/api")
 aplicacao.include_router(estudo.roteador, prefix="/api")
 aplicacao.include_router(estudo_audiovisual.roteador, prefix="/api")
+aplicacao.include_router(administracao_audiovisual.roteador, prefix="/api")

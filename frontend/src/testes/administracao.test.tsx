@@ -11,7 +11,7 @@ vi.mock('../servicos/administracao', async importar => ({
 }));
 afterEach(() => { cleanup(); sessionStorage.clear(); vi.clearAllMocks(); });
 
-it('mostra apenas duas abas e exporta pesquisa e todos os jogos separadamente', async () => {
+it('preserva as abas de pesquisa e jogos ao acrescentar o audiovisual', async () => {
   sessionStorage.setItem('sentempo_admin_token', 'token-teste');
   vi.mocked(requisicao).mockImplementation(async caminho => caminho.includes('/modo-livre') ? {
     participantes_total: 1, tentativas_total: 1, tempos_total: 1, pagina: 1, total_paginas: 1,
@@ -26,7 +26,7 @@ it('mostra apenas duas abas e exporta pesquisa e todos os jogos separadamente', 
   expect(obterResumo).not.toHaveBeenCalled();
   expect(screen.queryByRole('heading', { name: 'Resultados do modo livre' })).toBeNull();
   expect(screen.queryByRole('combobox')).toBeNull();
-  expect(screen.getAllByRole('tab')).toHaveLength(2);
+  expect(screen.getAllByRole('tab')).toHaveLength(3);
   expect(screen.getByRole('tab', { name: 'Pesquisa' }).getAttribute('aria-selected')).toBe('true');
   fireEvent.click(screen.getByRole('tab', { name: 'Modo livre' }));
   await screen.findByText('Participante particip');
