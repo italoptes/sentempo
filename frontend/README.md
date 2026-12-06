@@ -1,32 +1,43 @@
-# React + TypeScript + Vite
+# Frontend — Sentempo
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Interface em React, TypeScript, Vite e Tailwind CSS. O áudio usa Tone.js.
 
-Currently, two official plugins are available:
+## Executar e verificar
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Na pasta `frontend`, com Node.js 22 e a API local em execução:
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm ci
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+O Vite usa a porta 5173. O arquivo `.env.development` aponta a API para
+`http://localhost:8000/api`; `VITE_URL_API` permite configurar outro endereço.
+No build de produção, sem essa variável, as chamadas usam `/api`.
+
+```bash
+npm test
+npm run lint
+npm run build
+```
+
+## Fluxos da interface
+
+| Rota | Função |
+|---|---|
+| `/` | Entrada e identificação do participante. |
+| `/inicio` | Audiovisual em destaque; estudo simples e modo livre em “Outras experiências”. |
+| `/estudo-audiovisual` | Consentimento, áudio, 36 tentativas, questionários, pausas, retomada e resultados. |
+| `/estudo-a` | Estudo simples de 9 tentativas, independente do audiovisual. |
+| `/modo-livre` | Jogo liberado após concluir o estudo simples e seus questionários. |
+| `/administracao` | Acesso autenticado às abas Pesquisa, Modo livre e Estudo audiovisual, com exportações separadas. |
+
+As fotos selecionadas são mantidas em `public/images/estudo-audiovisual/`,
+nomeadas pelo ID OASIS. A imagem é preparada antes da medição, sem ser mostrada
+antecipadamente. Falha de imagem ou áudio e saída da tela interrompem a tentativa.
+O salvamento exige confirmação online; não há fila de coleta offline.
+
+As regras científicas e a matriz das tentativas estão no
+[planejamento audiovisual](../estudo-parte-3/planejamento.md). As imagens e suas
+justificativas estão na [documentação da seleção](../estudo-parte-3/imagens-escolhidas/escolha-das-imagens.md).
+O protocolo simples permanece em [docs/estudo-a.md](../docs/estudo-a.md).

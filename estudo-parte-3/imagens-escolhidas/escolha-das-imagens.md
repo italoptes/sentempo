@@ -31,9 +31,9 @@ O pacote completo pode ser obtido na página oficial. Nesta seleção, versionam
 
 ## Relação com o nosso estudo
 
-No Sentempo, investigaremos se a presença e o nível de ativação das imagens alteram o tempo produzido pelo participante e se essa diferença depende do som. A proposta combina **quatro condições visuais** (sem imagem, baixa, média e alta ativação), **três sonoras** (silêncio, bip lento e bip rápido) e **três alvos** (5, 10 e 15 segundos): **36 tentativas por participante**.
+No Sentempo, investigaremos se a presença e o nível de ativação das imagens alteram o tempo produzido pelo participante e se essa diferença depende do som. O estudo combina **quatro condições visuais** (sem imagem, baixa, média e alta ativação), **três sonoras** (silêncio, bip lento e bip rápido) e **três alvos** (5, 10 e 15 segundos): **36 tentativas por participante**. A [matriz por tempo-alvo e a organização dos blocos](../planejamento.md#como-as-36-tentativas-são-formadas) estão no planejamento.
 
-Uma imagem permanece estática durante cada tentativa visual. Cada grupo participa de nove tentativas; suas três imagens aparecem três vezes cada. A distribuição deve equilibrar as associações com som e alvo entre participantes, com plano salvo previamente. Não haverá sorteio livre que permita concentrar uma foto em uma condição.
+Uma imagem permanece estática durante cada tentativa com foto. Cada grupo participa de nove tentativas; suas três imagens aparecem três vezes cada, uma vez com cada som e uma vez com cada alvo. Isso não acrescenta repetições à matriz: cada combinação de som, categoria visual e alvo continua ocorrendo uma única vez. O plano é salvo previamente, com distribuição equilibrada; não há sorteio livre de fotos a cada tentativa.
 
 Os nomes baixa, média e alta são **agrupamentos definidos para o Sentempo**, não classificações oficiais do OASIS. As imagens selecionadas têm médias de ativação separadas e médias de agradabilidade próximas:
 

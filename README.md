@@ -1,10 +1,29 @@
 # Sentempo — percepção temporal
 
-## Protocolo vigente: Estudo A
+## Estudos e modos disponíveis
+
+| Experiência | Protocolo | Participação | Documentação |
+|---|---|---|---|
+| Estudo de percepção temporal audiovisual | `ESTUDO_AUDIOVISUAL_V1` | 36 tentativas: 4 condições visuais × 3 sonoras × 3 alvos (5, 10 e 15 s) | [Planejamento e funcionamento](estudo-parte-3/planejamento.md) · [Imagens OASIS selecionadas](estudo-parte-3/imagens-escolhidas/escolha-das-imagens.md) |
+| Estudo de percepção temporal simples | `ESTUDO_A_V2` | 9 tentativas: silêncio e dois ritmos de bipes × 3 alvos (5, 10 e 15 s) | [Protocolo do estudo simples](docs/estudo-a.md) |
+| Modo livre | Fora da coleta científica | Desafios repetíveis, liberados após concluir o estudo simples e seus questionários | [Regras de acesso](docs/estudo-a.md#desbloqueio-do-modo-livre) |
+
+O audiovisual aparece em destaque na tela inicial. O estudo simples e o modo
+livre ficam abaixo, em “Outras experiências”. Cada pesquisa tem sessão, progresso,
+consentimento, distribuição e dados próprios. Concluir o audiovisual não substitui
+a exigência de concluir o simples para desbloquear o jogo.
+
+O fluxo audiovisual, sua aba administrativa e seu CSV estão implementados na
+branch de desenvolvimento. A revisão da equipe e o piloto ainda precedem a
+coleta oficial. Publicação e início da coleta não são consequência automática
+dos commits. Para executar a nova versão, aplicar as migrações até
+`0006_estudo_audiovisual`; o Compose já faz isso na inicialização do backend.
+
+## Protocolo do estudo simples: Estudo A
 
 A segunda unidade utiliza o protocolo `ESTUDO_A_V2`, especificado em
 [docs/estudo-a.md](docs/estudo-a.md). Essa especificação prevalece sobre as regras
-históricas abaixo para **novas sessões do estudo**. O protocolo anterior e o modo
+históricas abaixo para **novas sessões do estudo simples**. O protocolo anterior e o modo
 livre continuam separados, com seus dados preservados.
 
 O Estudo A tem 9 tentativas: silêncio, bipes de 60 BPM e bipes de 120 BPM;
@@ -23,7 +42,8 @@ com opção de não responder.
 Sistema acadêmico para a disciplina de Interface com Usuário. O sistema executa um experimento de percepção temporal: a pessoa tenta indicar quando acredita que um tempo-alvo terminou, sob diferentes condições de estímulo audiovisual.
 
 As seções numeradas abaixo documentam o protocolo anterior (5/15/30 segundos,
-estímulos audiovisuais aleatórios). Não descrevem a nova coleta do Estudo A.
+estímulos audiovisuais aleatórios). Não descrevem o Estudo A atual nem a parte 3
+audiovisual. Para esses estudos, prevalecem os documentos vinculados acima.
 As exclusões de resultados são restritas à administração autenticada.
 
 ## 1. Objetivo

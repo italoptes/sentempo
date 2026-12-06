@@ -1,5 +1,10 @@
 # Estudo A — ESTUDO_A_V2
 
+Este documento descreve o **Estudo de percepção temporal simples**, mantido
+separado do [estudo audiovisual da parte 3](../estudo-parte-3/planejamento.md).
+As 9 tentativas e regras abaixo pertencem ao simples; não limitam o audiovisual,
+que tem 36 tentativas e outro contador de distribuição.
+
 ## Desenho aprovado
 
 Cada participante tem uma sessão por versão: três blocos, um por condição
@@ -184,9 +189,10 @@ executa migrações no script de inicialização do backend.
 
 ## Desbloqueio do modo livre
 
-A tela inicial separa a pesquisa do jogo em dois cards. O modo livre é uma área
-própria em `/modo-livre`, voltada a desafios por diversão e partidas com amigos.
-O card explicita o bloqueio e convida a concluir a pesquisa para jogar.
+A tela inicial destaca o estudo audiovisual. Abaixo de uma divisória, em
+“Outras experiências”, ficam o estudo simples e o modo livre. O jogo tem uma
+área própria em `/modo-livre`, voltada a desafios por diversão e partidas com
+amigos. Seu card explicita o bloqueio e convida a concluir o estudo simples.
 
 O acesso é liberado somente após concluir o Estudo A atual (V2): as 9 tentativas,
 os questionários das tentativas e dos blocos e o encerramento do questionário
