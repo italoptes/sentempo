@@ -1,8 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { ParticipanteDetalhe } from '../tipos/participante';
 import type { ModoLivreStatus } from '../servicos/modo_livre';
 import { BarraSuperior } from '../componentes/BarraSuperior';
+import { consultarAudiovisual } from '../servicos/estudo_audiovisual';
+import type { SessaoAudiovisual } from '../servicos/estudo_audiovisual';
 
 interface Props {
   participante: ParticipanteDetalhe;
@@ -15,6 +17,13 @@ interface Props {
 
 export function Inicio({ participante, modoLivre, onSair, onRecarregar }: Props) {
   useEffect(() => { void onRecarregar(); }, [onRecarregar]);
+  const [consultaAudiovisual, definirAudiovisual] = useState<{ participanteId: string; sessao: SessaoAudiovisual | null } | null>(null);
+  const audiovisual = consultaAudiovisual?.participanteId === participante.id ? consultaAudiovisual.sessao : null;
+  useEffect(() => {
+    let presente = true;
+    consultarAudiovisual(participante.id).then(sessao => { if (presente) definirAudiovisual({ participanteId: participante.id, sessao }); }).catch(() => {});
+    return () => { presente = false; };
+  }, [participante.id]);
   const liberado = modoLivre?.desbloqueado === true;
   const cartao = 'flex min-w-0 flex-col items-start gap-4 rounded-2xl border border-borda-controle bg-branco p-6 xl:p-8';
   const acao = 'inline-flex min-h-12 items-center justify-center rounded-xl px-6 py-3 bg-destaque text-principal font-semibold hover:bg-[#00a890] transition-colors lg:mt-auto';
@@ -26,7 +35,7 @@ export function Inicio({ participante, modoLivre, onSair, onRecarregar }: Props)
         <section aria-labelledby="titulo-estudo-audiovisual" className="space-y-6 rounded-3xl border border-destaque/40 bg-principal p-6 text-branco sm:p-8 lg:p-12">
           <div className="flex flex-wrap items-center gap-3 text-sm font-medium">
             <p className="text-destaque-claro">Estudo em destaque</p>
-            <span className="rounded-full border border-destaque-claro/40 px-3 py-1 text-destaque-claro">Em preparação</span>
+            {audiovisual && <span className="rounded-full border border-destaque-claro/40 px-3 py-1 text-destaque-claro">{audiovisual.situacao === 'CONCLUIDA' ? 'Participação concluída' : `${audiovisual.concluidas} de ${audiovisual.total} tentativas concluídas`}</span>}
           </div>
           <h1 id="titulo-estudo-audiovisual" className="max-w-3xl text-3xl font-semibold leading-tight sm:text-4xl">Estudo de percepção temporal audiovisual</h1>
           <p className="max-w-2xl leading-relaxed text-destaque-claro">Estime durações em diferentes condições de sons e imagens.</p>
@@ -35,7 +44,7 @@ export function Inicio({ participante, modoLivre, onSair, onRecarregar }: Props)
             <li>3 blocos</li>
             <li>Pausas entre blocos</li>
           </ul>
-          <Link to="/estudo-audiovisual" className={acao}>Conhecer o estudo</Link>
+          <Link to="/estudo-audiovisual" className={acao}>{audiovisual?.situacao === 'CONCLUIDA' ? 'Ver minha participação no audiovisual' : audiovisual ? 'Continuar estudo audiovisual' : 'Participar do estudo audiovisual'}</Link>
         </section>
 
         <section aria-labelledby="titulo-outras-experiencias" className="space-y-6 border-t border-borda-controle pt-8">
