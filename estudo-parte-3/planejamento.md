@@ -1,6 +1,6 @@
 # Sentempo — planejamento do estudo, parte 3
 
-**Última atualização: 6 de dezembro de 2026. Status: gerador do plano e apresentação na interface implementados; persistência e coleta da parte 3 ainda não ativadas.**
+**Última atualização: 6 de dezembro de 2026. Status: gerador, persistência, API e apresentação implementados; execução do audiovisual na interface ainda não integrada. Coleta oficial não iniciada.**
 
 Trabalho acompanhado na [issue #5](https://github.com/italoptes/sentempo/issues/5), na branch local `codex/5-estudo-parte-3`.
 
@@ -36,7 +36,9 @@ As imagens, suas notas, justificativas, fontes e limitações estão em [imagens
 
 Cada categoria visual aparece em nove tentativas; cada uma de suas três imagens aparece **três vezes por participante**. A distribuição será equilibrada entre sons e alvos ao longo dos participantes. Não faremos sorteio livre de fotos a cada tentativa: o plano completo deve ser gerado e salvo antes da execução, permitindo retomada sem trocar estímulos ou ordem.
 
-O gerador implementado distribui as imagens de cada categoria de forma circular entre os três sons e os três alvos. Assim, cada foto aparece uma vez com cada som e uma vez com cada alvo. Há três rotações possíveis dessa distribuição; a camada de sessões ainda deverá alocar e persistir a rotação e a ordem sonora entre participantes.
+O gerador distribui as imagens de cada categoria de forma circular entre os três sons e os três alvos. Assim, cada foto aparece uma vez com cada som e uma vez com cada alvo. Há três rotações possíveis dessa distribuição, salvas com a ordem sonora na criação da sessão.
+
+A versão `ESTUDO_AUDIOVISUAL_V1` tem um **contador exclusivo de novas sessões**, independente do estudo simples. Os primeiros seis participantes recebem as seis ordens sonoras com a primeira rotação de imagens; os seis seguintes, com a segunda; os próximos seis, com a terceira. O ciclo de 18 então se repete. Retomar ou consultar não consome outra alocação. O incremento e a gravação das 36 posições ocorrem na mesma transação: se a criação falhar, o incremento também é desfeito.
 
 Uma única imagem permanece visível durante toda a tentativa, do início efetivo ao clique em Finalizar. Ela não muda nem avança conforme o tempo. Na condição sem imagem, a mesma região mantém o fundo padrão. Tamanho, posição e botão Finalizar devem permanecer consistentes.
 
@@ -44,7 +46,7 @@ Uma única imagem permanece visível durante toda a tentativa, do início efetiv
 
 1. **Preparação:** explicação neutra, consentimento, identificação do dispositivo, uso declarado de fones e teste de áudio com volume confortável. Orientar a estimar sem contar segundos ou bipes, sem revelar resultados esperados.
 2. **Execução:** três blocos sonoros de 12 tentativas. Cada bloco contém as quatro condições visuais nos três alvos. A ordem dos blocos será contrabalanceada entre participantes. Dentro de cada bloco, o sorteio **não permite três tentativas consecutivas com a mesma categoria visual ou com o mesmo tempo-alvo**. A regra inclui a categoria sem imagem e é aplicada separadamente em cada bloco, pois há pausa entre blocos.
-3. **Pausas e perguntas:** oferecer descanso entre blocos. O estudo atual já possui questionários de confiança, agradabilidade, ansiedade e estratégia; sua adaptação a esta versão ainda precisa ser fechada. Não acrescentar automaticamente perguntas a cada imagem.
+3. **Pausas e perguntas:** oferecer descanso entre blocos. Mantidos os questionários atuais: confiança (1–7) após cada tentativa; agradabilidade e ansiedade (1–7) após cada bloco; estratégia e comentário opcional ao final. Todas as perguntas permitem não responder. A recusa é registrada como ausência de resposta com marco de preenchimento, nunca como zero. Não há perguntas adicionais por imagem.
 4. **Encerramento:** disponibilizar os resultados numéricos apenas ao final da sessão, evitando ajustes das próximas respostas a partir dos erros anteriores.
 
 A tela ativa não mostra cronômetro, contagem regressiva, barra de progresso temporal ou rótulos como “imagem calma” e “imagem estimulante”. Silêncio não reproduz áudio; os dois ritmos mantêm o mesmo bip, duração e volume, mudando apenas o intervalo: 1.000 ou 500 ms.
@@ -71,14 +73,15 @@ Os estudos terão progresso e conclusão independentes. O modo livre continua se
 
 Nesta etapa, o cartão audiovisual abre `/estudo-audiovisual`, uma apresentação com aviso de preparação e botão de participação desabilitado. Após a integração da coleta, a entrada deverá permitir participar ou continuar conforme a sessão real do participante. O estudo simples permanece em `/estudo-a`.
 
-O plano e a exportação devem identificar versão, participante pseudonimizado, condição sonora, condição visual, ID OASIS, alvo, bloco, ordem e resultado. Troca de aba, saída ou falha relevante cancela a tentativa sem salvar resultado parcial; a retomada preserva a posição planejada. O código da nova versão e os detalhes de persistência ainda serão definidos na implementação.
+O plano persistido identifica versão, participante, condição sonora, condição visual, ID OASIS, alvo, bloco e ordem. A exportação ainda será implementada e deverá usar participante pseudonimizado e incluir os resultados. Na interface, troca de aba, saída ou falha relevante deverá cancelar a medição sem enviar resultado parcial; a retomada pela API já preserva a posição planejada. A nova versão é identificada por `ESTUDO_AUDIOVISUAL_V1`.
+
+A API usa tabelas próprias para sessões, tentativas e respostas dos blocos. O servidor só aceita o resultado da próxima posição, após as perguntas pendentes e a liberação do bloco. Salvar novamente ou enviar uma posição de outra sessão é rejeitado. Duração e métricas são reveladas apenas após o questionário final, inclusive quando pulado. Confiança, agradabilidade e ansiedade são autorrelatos sobre a tarefa ou o bloco; não medem diretamente a ativação provocada por cada foto.
 
 ## O que falta antes da coleta oficial
 
-- Fechar a alocação das ordens sonoras e rotações de imagens entre participantes e persistir o plano gerado. A restrição de ordem interna já foi escolhida e implementada.
 - Confirmar com o professor o protocolo e a análise, incluindo público, amostra e critérios de inclusão e exclusão.
-- Definir instruções, eventual familiarização e adaptação dos questionários, preservando a opção de não responder.
-- Implementar plano, apresentação visual, retomada, administração e exportação da nova versão.
+- Definir instruções e eventual familiarização; os questionários existentes foram mantidos após revisão de compatibilidade.
+- Integrar consentimento, áudio, execução visual, retomada e questionários à interface; implementar administração e exportação da nova versão.
 - Fazer um piloto para verificar duração, cansaço, funcionamento técnico e percepção das imagens pelo público. Identificar seus dados separadamente da coleta oficial.
 
 A seleção das imagens está definida, mas não comprova que elas produzirão os mesmos estados emocionais em todas as pessoas. Conteúdo, cor e complexidade também variam; diferenças entre grupos não demonstrarão, sozinhas, um efeito exclusivo da ativação. Com uma tentativa por combinação e apenas três imagens por categoria, a avaliação da consistência individual e a generalização para outras imagens também são limitadas.
@@ -97,6 +100,24 @@ Reorganizada a tela inicial com o audiovisual em destaque e as outras duas exper
 
 Verificação desta rodada: 45 testes do frontend aprovados, lint e build concluídos. Navegação e apresentação conferidas em Chrome, com dados fictícios, nas larguras de 1.440 e 390 pixels, sem rolagem horizontal.
 
+## Implementação — terceira rodada
+
+Criadas persistência e API próprias do audiovisual, com o contador aprovado e as 36 posições salvas uma única vez. Implementados resultados, questionários, pausas e encerramento. O estudo simples e o desbloqueio do modo livre continuam independentes. A tela audiovisual ainda apresenta o aviso de preparação.
+
+Prefixo: `/api/participantes/{participante_id}/estudo-audiovisual`.
+
+| Operação | Comportamento |
+|---|---|
+| `GET` | Consulta a sessão e seu estado, ou retorna `null` se ainda não existe. |
+| `POST` | Cria ou retoma após consentimento, áudio testado, dispositivo, uso de fones e volume; não permite escolher a alocação pelo cliente. |
+| `POST /tentativas/{tentativa_id}` | Recebe somente `resultado_ms`; o servidor calcula e armazena os erros em ms e os percentuais assinado e absoluto. |
+| `POST /questionario` | Registra respostas ou recusa nas etapas TENTATIVA, BLOCO e FINAL. |
+| `POST /continuar` | Libera o bloco seguinte após o questionário e a pausa escolhida pelo participante. |
+
+A migração `0006_estudo_audiovisual` adiciona três tabelas e inicializa o contador da nova versão. Não converte dados anteriores. Seu downgrade é recusado se houver sessões audiovisuais, para impedir perda da coleta. A migração foi verificada em PostgreSQL descartável, não aplicada ao banco real.
+
+Verificação: suíte completa do backend aprovada em SQLite e PostgreSQL isolados. Inclui ciclo de 18 alocações, retomada, fluxo das 36 tentativas, recusas, métricas, concorrência, restrições do banco e migração preservando sessões anteriores. Os testes de concorrência e migração exigem PostgreSQL e são pulados na execução SQLite.
+
 ## Histórico de decisões
 
 | Data | Decisão |
@@ -106,3 +127,4 @@ Verificação desta rodada: 45 testes do frontend aprovados, lint e build conclu
 | 06/12/2026 | Documentada a seleção das nove imagens; detalhes preservados em `imagens-escolhidas/escolha-das-imagens.md`. Definida a manutenção deste documento a cada alteração de planejamento. |
 | 06/12/2026 | Criadas a issue #5 e a branch local. Escolhida pelo usuário a restrição de não apresentar três categorias visuais ou três tempos-alvo iguais consecutivos dentro do bloco. Implementados e testados o catálogo e o gerador, ainda sem integração com a coleta. |
 | 06/12/2026 | Aprovados o nome “Estudo de percepção temporal audiovisual”, seu destaque na tela inicial e a seção “Outras experiências” com o estudo simples e o modo livre. Mantido o desbloqueio do jogo pela conclusão do estudo simples. Implementada a apresentação, com participação ainda indisponível. |
+| 06/12/2026 | Aprovados o contador exclusivo do audiovisual e o ciclo de 18 alocações. Mantidos os questionários atuais após revisão. Implementados persistência, API, resultados e etapas da sessão, com migração aditiva e testes em SQLite e PostgreSQL. |
