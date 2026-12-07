@@ -46,7 +46,7 @@ function VerificacaoModoLivre({ participanteId }: { participanteId: string }) {
       ) : !status ? <IndicadorCarregamento mensagem="Verificando desbloqueio do modo livre..." /> : (
         <section className="rounded-2xl border border-borda-controle bg-branco p-6 space-y-4">
           <h2 className="text-lg font-semibold">Bloqueado · conclua a pesquisa para jogar</h2>
-          <p>Complete as 9 tentativas do estudo de percepção temporal e a etapa final do questionário para liberar o modo livre. Depois, crie desafios e divirta-se com os amigos!</p>
+          <p>Complete as 9 tentativas do estudo de percepção temporal simples e a etapa final do questionário para liberar o modo livre. Depois, crie desafios e divirta-se com os amigos!</p>
           <Link to="/estudo-a" className="inline-flex min-h-12 items-center rounded-xl bg-destaque px-6 py-3 font-semibold">Concluir pesquisa e desbloquear</Link>
         </section>
       )}

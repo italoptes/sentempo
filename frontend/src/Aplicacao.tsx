@@ -11,6 +11,7 @@ import { TituloPagina } from './componentes/TituloPagina';
 import { IndicadorCarregamento } from './componentes/IndicadorCarregamento';
 import { GerenciadorFocoRota } from './componentes/GerenciadorFocoRota';
 import { EstudoA } from './paginas/EstudoA';
+import { EstudoAudiovisual } from './paginas/EstudoAudiovisual';
 import { ModoLivre } from './paginas/ModoLivre';
 import { AcessoModoLivre } from './componentes/AcessoModoLivre';
 
@@ -73,6 +74,7 @@ export function Aplicacao() {
         />
 
         <Route path="/estudo-a" element={participanteId ? <EstudoA participanteId={participanteId} /> : <Navigate to="/" replace />} />
+        <Route path="/estudo-audiovisual" element={participanteId ? <EstudoAudiovisual /> : <Navigate to="/" replace />} />
 
         {/* Links antigos levam à área de jogo, sem registrar novas tentativas oficiais. */}
         <Route path="/experimento/:tempo/:condicao" element={<Navigate to="/modo-livre" replace />} />
