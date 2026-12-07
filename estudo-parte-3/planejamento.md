@@ -1,8 +1,56 @@
 # Sentempo — planejamento do estudo, parte 3
 
-**Atualizado em 6 de dezembro de 2026.** Fluxo do participante, administração e CSV implementados na branch `codex/5-estudo-parte-3`, acompanhados na [issue #5](https://github.com/italoptes/sentempo/issues/5). Revisão da equipe e piloto ainda pendentes; os testes técnicos não iniciaram a coleta oficial.
+**Atualizado em 7 de dezembro de 2026.** A revisão para nove tentativas está aprovada e planejada abaixo, mas **ainda não foi implementada**. O código continua no protocolo de 36 tentativas, implementado na branch `codex/5-estudo-parte-3` e acompanhado na [issue #5](https://github.com/italoptes/sentempo/issues/5). Revisão da equipe e piloto ainda pendentes; os testes técnicos não iniciaram a coleta oficial.
 
 Este é o documento de referência do estudo audiovisual. **Toda mudança de planejamento deve atualizar as seções afetadas e o histórico na mesma entrega.** Após o início da coleta, alterações de protocolo precisam de identificação por versão, sem modificar retrospectivamente sessões realizadas.
+
+## Revisão aprovada: nove tentativas com imagens de alta ativação
+
+Após o feedback do professor, a terceira etapa deixa de comparar níveis de ativação e retira a condição sem imagem. Todas as tentativas terão uma foto do grupo de alta ativação selecionado para o Sentempo. Os alvos de **5, 10 e 15 segundos permanecem**.
+
+| Som do bloco | Alvo de 5 s | Alvo de 10 s | Alvo de 15 s | Total |
+|---|---|---|---|---:|
+| Silêncio | 1 tentativa com foto | 1 tentativa com foto | 1 tentativa com foto | 3 |
+| Bip lento — 60 BPM | 1 tentativa com foto | 1 tentativa com foto | 1 tentativa com foto | 3 |
+| Bip rápido — 120 BPM | 1 tentativa com foto | 1 tentativa com foto | 1 tentativa com foto | 3 |
+| **Total** | **3** | **3** | **3** | **9** |
+
+São **três blocos de três tentativas**, organizados pelo som. Em silêncio há imagem sem bip; nos demais blocos, imagem e bip juntos. Não haverá uma rodada adicional sem imagem.
+
+### Fotos, ordem e questionários
+
+- Permanecem ativas as fotos **I704 (Sailing 1), I662 (Research 1) e I476 (Lightning 3)**. As outras seis ficam documentadas como seleção histórica da primeira versão.
+- Cada foto aparece três vezes: uma vez por som e uma vez por alvo. Permanecem as seis ordens sonoras e três rotações das imagens, com contador próprio da nova versão e ciclo de 18 alocações.
+- Os três alvos são sorteados dentro de cada bloco, sem repetição. A restrição de três categorias visuais iguais seguidas deixa de se aplicar: agora todas são de alta ativação.
+- Mantêm-se preparação, teste de áudio, ausência de treino, confiança após cada tentativa, agradabilidade e ansiedade após cada bloco, pausas e questionário final. Todas as perguntas continuam permitindo não responder.
+
+### Acesso e referência sem imagem
+
+**A entrada continua livre:** concluir o estudo simples não será requisito para iniciar o audiovisual. A referência sem imagem será o **ESTUDO_A_V2**, que usa os mesmos três sons e alvos; o protocolo histórico com pulsos aleatórios não será usado como equivalente.
+
+Quando uma pessoa tiver concluído as duas etapas, será possível relacionar seus resultados por participante, som e alvo. O painel deve informar quantas pessoas têm essa referência e quantas não têm. Resultados sem referência continuam acessíveis, mas não entram como pares nessa comparação. As duas etapas não serão fundidas em uma mesma média.
+
+**Ideia registrada para uma revisão futura, não adotada agora:** exigir a conclusão do estudo simples antes do audiovisual facilitaria obter medidas das duas etapas para cada pessoa. Essa exigência também fixaria a ordem das experiências e precisaria ser considerada no planejamento. Comparar coletas em momentos diferentes não isola, por si só, o efeito da imagem; aprendizagem, ordem e contexto precisam ser considerados na análise. Alta ativação nas notas OASIS é um critério de seleção, não garantia de influência no tempo produzido.
+
+### Plano de alterações no sistema
+
+| Área | Alteração necessária |
+|---|---|
+| Banco | Criar migração posterior à `0006`, preservando as sessões de 36 tentativas. Adaptar a restrição atual de 12 posições por bloco para suportar os planos de 12 e de 3, conforme a versão. Identificar a nova coleta como `ESTUDO_AUDIOVISUAL_V2`, exigir imagem de alta ativação no novo plano e iniciar seu contador independente. |
+| Sessões e API | Criar e retomar apenas a nova versão na entrada. Identificar a versão/sessão nas operações para que uma página antiga não crie ou altere a coleta nova com consentimento desatualizado. Arquivar a V1 para consulta, bloqueando sua continuação sem apagar resultados, perguntas ou planos. Sessões antigas incompletas não serão marcadas como concluídas. |
+| Gerador | Produzir nove posições, três por bloco, apenas com as três fotos ativas. Manter equilíbrio entre imagens, sons e alvos; adequar sorteio e limites de bloco. |
+| Formulário e execução | Atualizar apresentação, consentimento, instruções, totais e progresso. Solicitar consentimento próprio da V2, aplicar perguntas e pausas nas posições 3, 6 e 9 e manter a medição e a recuperação de falhas. A explicação ao participante permanece neutra, sem sugerir a reação esperada às fotos. |
+| Administração | Manter a aba audiovisual, distinguindo V2 atual e V1 arquivada. Exibir nove combinações na nova versão, preservar consulta histórica e acompanhamento de parciais e manter médias principais restritas às completas. Identificar participantes com e sem referência concluída no ESTUDO_A_V2. Os painéis antigos permanecem preservados. |
+| CSV | Separar a exportação por versão, com identificação clara no arquivo. Preservar IDs, condições, fotos, resultados e questionários históricos; permitir relacionar a nova coleta ao controle pelo UUID do participante, sem nomes ou códigos de acesso. |
+| Documentação | Atualizar matriz, fotos ativas, apresentação dos modos, execução e instruções administrativas. Conservar a especificação anterior como histórico, sem apresentar testes antigos como validação da V2. |
+
+**Ordem de implementação:** banco e configuração por versão → gerador e API → fluxo do participante → administração e CSV → validação e documentação final.
+
+A validação deve cobrir nove tentativas com fotos equilibradas, blocos de três, ciclo de 18 alocações, retomada e questionários, proteção contra páginas antigas, preservação das sessões V1 completas e parciais, separação das estatísticas e exportações e acesso livre com ou sem controle correspondente. Também serão repetidos os testes de regressão dos modos anteriores e o fluxo completo no navegador. Nenhuma migração será aplicada à base real apenas para planejar essa revisão.
+
+## Histórico técnico: versão de 36 tentativas
+
+**As seções abaixo descrevem exclusivamente a V1 já implementada.** Servem como referência para os registros antigos e não substituem o planejamento da V2 acima. As validações registradas ao final também pertencem à V1.
 
 ## Pergunta e tarefa
 
@@ -146,6 +194,9 @@ As notas OASIS não garantem a mesma reação no nosso público. Agradabilidade 
 
 | Data | Decisão |
 |---|---|
+| 07/12/2026 | Aprovada revisão para nove tentativas, apenas com fotos de alta ativação, mantendo três sons e alvos de 5, 10 e 15 s. Implementação pendente. |
+| 07/12/2026 | Aprovado arquivamento das sessões V1 para consulta, sem continuação; a entrada oferecerá a V2 com consentimento próprio. |
+| 07/12/2026 | Definido ESTUDO_A_V2 como referência sem imagem. Mantida entrada livre; exigir estudo simples prévio fica registrado apenas como ideia futura. |
 | 06/12/2026 | Fixados quatro visuais, três sons e alvos de 5, 10 e 15 s: 36 tentativas. Retirar 15 s foi apenas uma ideia. |
 | 06/12/2026 | Selecionadas nove fotos OASIS; definido plano persistido, três blocos de 12 e restrição de três categorias ou alvos iguais consecutivos. |
 | 06/12/2026 | Aprovados contador exclusivo e ciclo de 18 alocações; mantidos os questionários e descartado treino extra. |
