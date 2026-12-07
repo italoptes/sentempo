@@ -18,6 +18,11 @@ from testes.conftest import _FabricaSessaoTestes, _motor_testes
 DADOS = {"consentimento": True, "audio_testado": True, "dispositivo": "COMPUTADOR", "usa_fones": True, "volume": "0.5"}
 
 
+@pytest.fixture(autouse=True)
+def protocolo_atual(cliente):
+    cliente.headers["X-Protocolo-Audiovisual"] = VERSAO
+
+
 def endereco(participante):
     return f"/api/participantes/{participante['id']}/estudo-audiovisual"
 
@@ -35,14 +40,14 @@ def test_criacao_matriz_persistida_e_retomada_sem_nova_alocacao(cliente, partici
     assert cliente.get(url).json() is None
     sessao = cliente.post(url, json=DADOS).json()
     assert sessao["versao_protocolo"] == VERSAO
-    assert sessao["total"] == 36 and sessao["concluidas"] == 0
-    assert [t["ordem"] for t in sessao["tentativas"]] == list(range(1, 37))
-    assert [b["total"] for b in sessao["blocos"]] == [12, 12, 12]
+    assert sessao["total"] == 9 and sessao["concluidas"] == 0
+    assert [t["ordem"] for t in sessao["tentativas"]] == list(range(1, 10))
+    assert [b["total"] for b in sessao["blocos"]] == [3, 3, 3]
     assert Counter((t["condicao_sonora"], t["condicao_visual"], t["tempo_alvo_ms"]) for t in sessao["tentativas"]) == Counter(product(
-        ("SEM_ESTIMULO", "LENTO", "RAPIDO"), ("SEM_IMAGEM", "BAIXA", "MEDIA", "ALTA"), (5000, 10000, 15000)))
-    assert len({t["id"] for t in sessao["tentativas"]}) == 36
+        ("SEM_ESTIMULO", "LENTO", "RAPIDO"), ("ALTA",), (5000, 10000, 15000)))
+    assert len({t["id"] for t in sessao["tentativas"]}) == 9
     assert Counter(t["imagem_id"] for t in sessao["tentativas"] if t["imagem_id"]) == {
-        id: 3 for id in ("I460", "I774", "I803", "I112", "I124", "I618", "I704", "I662", "I476")}
+        id: 3 for id in ("I704", "I662", "I476")}
     assert cliente.get(url).json() == sessao
     assert cliente.post(url, json={**DADOS, "volume": "0.8"}).json() == sessao
     with _FabricaSessaoTestes() as banco:
@@ -70,7 +75,7 @@ def test_fluxo_completo_pausas_recusas_metricas_e_resultados_ocultos(cliente, pa
     sessao = cliente.post(url, json=DADOS).json()
     assert cliente.post(url + "/continuar").status_code == 409
     assert cliente.post(url + "/tentativas/" + sessao["tentativas"][1]["id"], json={"resultado_ms": 5000}).status_code == 409
-    for ordem in range(1, 37):
+    for ordem in range(1, 10):
         tentativa = sessao["proxima"]
         resultado = Decimal(tentativa["tempo_alvo_ms"]) - Decimal("123.456")
         resposta = cliente.post(url + "/tentativas/" + tentativa["id"], json={"resultado_ms": str(resultado)})
@@ -85,13 +90,13 @@ def test_fluxo_completo_pausas_recusas_metricas_e_resultados_ocultos(cliente, pa
             assert cliente.post(url + "/questionario", json={"tipo": "FINAL"}).status_code == 409
             assert cliente.post(url + "/questionario", json={"tipo": "TENTATIVA", "tentativa_id": str(uuid.uuid4())}).status_code == 409
         sessao = responder_tentativa(cliente, url, sessao, confianca=5 if ordem == 1 else None)
-        if ordem % 12 == 0:
+        if ordem % 3 == 0:
             assert sessao["situacao"] == "QUESTIONARIO_BLOCO"
             assert cliente.post(url + "/continuar").status_code == 409
             outro_bloco = tentativa["bloco"] % 3 + 1
             assert cliente.post(url + "/questionario", json={"tipo": "BLOCO", "bloco": outro_bloco}).status_code == 409
             sessao = cliente.post(url + "/questionario", json={"tipo": "BLOCO", "bloco": tentativa["bloco"]}).json()
-            if ordem < 36:
+            if ordem < 9:
                 assert sessao["situacao"] == "INTERVALO"
                 assert cliente.post(url + "/tentativas/" + sessao["proxima"]["id"], json={"resultado_ms": 5000}).status_code == 409
                 assert cliente.get(url).json() == sessao
@@ -112,7 +117,7 @@ def test_fluxo_completo_pausas_recusas_metricas_e_resultados_ocultos(cliente, pa
     with _FabricaSessaoTestes() as banco:
         gravada = banco.get(SessaoAudiovisual, uuid.UUID(sessao["id"]))
         assert all(t.respondida_em for t in gravada.tentativas)
-        assert sum(t.confianca is None for t in gravada.tentativas) == 35
+        assert sum(t.confianca is None for t in gravada.tentativas) == 8
         assert all(r.agradabilidade is None and r.ansiedade is None for r in gravada.respostas_blocos)
     # Concluir o audiovisual não libera o jogo nem cria uma sessão simples.
     assert cliente.get(f"/api/participantes/{participante['id']}/modo-livre").json()["desbloqueado"] is False
@@ -242,3 +247,17 @@ def test_criacao_e_resultado_concorrentes_nao_duplicam(cliente, participante):
                 return erro.status
     with ThreadPoolExecutor(max_workers=2) as executor:
         assert sorted(executor.map(lambda _: salvar(), range(2))) == [200, 409]
+
+
+def test_paginas_antigas_nao_criam_nem_alteram_sessoes(cliente, participante):
+    url = endereco(participante)
+    del cliente.headers["X-Protocolo-Audiovisual"]
+    assert cliente.post(url, json=DADOS).status_code == 409
+    assert cliente.get(url).json() is None
+    cliente.headers["X-Protocolo-Audiovisual"] = VERSAO
+    sessao = cliente.post(url, json=DADOS).json()
+    cliente.headers["X-Protocolo-Audiovisual"] = "ESTUDO_AUDIOVISUAL_V1"
+    for caminho, corpo in [("", DADOS), ("/continuar", None), ("/questionario", {"tipo": "FINAL"}),
+                           ("/tentativas/" + sessao["proxima"]["id"], {"resultado_ms": 5000})]:
+        assert cliente.post(url + caminho, json=corpo).status_code == 409
+    assert cliente.get(url).json() == sessao

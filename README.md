@@ -4,7 +4,7 @@
 
 | Experiência | Protocolo | Participação | Documentação |
 |---|---|---|---|
-| Estudo de percepção temporal audiovisual | `ESTUDO_AUDIOVISUAL_V1` | 36 tentativas: 4 condições visuais × 3 sonoras × 3 alvos (5, 10 e 15 s) | [Planejamento e funcionamento](estudo-parte-3/planejamento.md) · [Imagens OASIS selecionadas](estudo-parte-3/imagens-escolhidas/escolha-das-imagens.md) |
+| Estudo de percepção temporal audiovisual | `ESTUDO_AUDIOVISUAL_V2` | 9 tentativas: imagem de alta ativação × 3 condições sonoras × 3 alvos (5, 10 e 15 s) | [Planejamento e funcionamento](estudo-parte-3/planejamento.md) · [Imagens OASIS selecionadas](estudo-parte-3/imagens-escolhidas/escolha-das-imagens.md) |
 | Estudo de percepção temporal simples | `ESTUDO_A_V2` | 9 tentativas: silêncio e dois ritmos de bipes × 3 alvos (5, 10 e 15 s) | [Protocolo do estudo simples](docs/estudo-a.md) |
 | Modo livre | Fora da coleta científica | Desafios repetíveis, liberados após concluir o estudo simples e seus questionários | [Regras de acesso](docs/estudo-a.md#desbloqueio-do-modo-livre) |
 

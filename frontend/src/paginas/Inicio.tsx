@@ -40,7 +40,7 @@ export function Inicio({ participante, modoLivre, onSair, onRecarregar }: Props)
           <h1 id="titulo-estudo-audiovisual" className="max-w-3xl text-3xl font-semibold leading-tight sm:text-4xl">Estudo de percepção temporal audiovisual</h1>
           <p className="max-w-2xl leading-relaxed text-destaque-claro">Estime durações em diferentes condições de sons e imagens.</p>
           <ul aria-label="Como será o estudo audiovisual" className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-destaque-claro">
-            <li>36 tentativas</li>
+            <li>9 tentativas</li>
             <li>3 blocos</li>
             <li>Pausas entre blocos</li>
           </ul>

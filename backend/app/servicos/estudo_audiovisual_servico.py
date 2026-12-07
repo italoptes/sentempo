@@ -16,9 +16,9 @@ from app.entidades.participante import Participante
 from app.esquemas.estudo import BlocoResposta, RespostaQuestionario, ResultadoEstudo, SessaoCriacao
 from app.esquemas.estudo_audiovisual import PosicaoAudiovisualResposta, SessaoAudiovisualResposta
 from app.servicos.estudo_servico import ErroEstudo
-from app.servicos.plano_estudo_visual import CONDICOES_SONORAS, gerar_plano_visual
+from app.servicos.plano_estudo_visual import CONDICOES_SONORAS, gerar_plano_visual, tamanho_bloco, VERSAO_ATUAL
 
-VERSAO = "ESTUDO_AUDIOVISUAL_V1"
+VERSAO = VERSAO_ATUAL
 SEQUENCIAS = tuple(permutations(CONDICOES_SONORAS))
 CAMPOS_METRICAS = (
     "resultado_ms", "erro_ms", "erro_absoluto_ms", "erro_relativo_percentual",
@@ -54,7 +54,7 @@ class EstudoAudiovisualServico:
         inserir = inserir_postgres if self.banco.bind.dialect.name == "postgresql" else inserir_sqlite
         self.banco.execute(inserir(DistribuicaoProtocolo).values(
             versao=VERSAO, proxima=0).on_conflict_do_nothing())
-        # Contador por versão, incrementado na mesma transação das 36 posições.
+        # Contador por versão, incrementado na mesma transação das nove posições.
         indice = self.banco.scalar(update(DistribuicaoProtocolo).where(
             DistribuicaoProtocolo.versao == VERSAO,
         ).values(proxima=DistribuicaoProtocolo.proxima + 1).returning(DistribuicaoProtocolo.proxima)) - 1
@@ -74,7 +74,7 @@ class EstudoAudiovisualServico:
             ordem_sonora=SEQUENCIAS[sessao.sequencia], rotacao_imagens=sessao.rotacao_imagens)
         for posicao in plano:
             sessao.tentativas.append(TentativaAudiovisual(
-                ordem=posicao.ordem, bloco=posicao.bloco,
+                ordem=posicao.ordem, bloco=posicao.bloco, versao_protocolo=VERSAO,
                 condicao_sonora=posicao.condicao_sonora, condicao_visual=posicao.condicao_visual,
                 tempo_alvo_ms=posicao.tempo_alvo_ms, imagem_id=posicao.imagem_id,
             ))
@@ -125,7 +125,7 @@ class EstudoAudiovisualServico:
                 return None
             if tentativa.respondida_em is None:
                 return {"tipo": "TENTATIVA", "tentativa_id": str(tentativa.id), "ordem": tentativa.ordem}
-            if tentativa.ordem % 12 == 0 and tentativa.bloco not in blocos_respondidos:
+            if tentativa.ordem % tamanho_bloco(sessao.versao_protocolo) == 0 and tentativa.bloco not in blocos_respondidos:
                 return {"tipo": "BLOCO", "bloco": tentativa.bloco}
         if sessao.concluida_em is None:
             return {"tipo": "FINAL"}
@@ -188,6 +188,7 @@ class EstudoAudiovisualServico:
         )
         return SessaoAudiovisualResposta(
             id=sessao.id, versao_protocolo=sessao.versao_protocolo,
+            arquivada=sessao.versao_protocolo != VERSAO,
             sequencia=sessao.sequencia, rotacao_imagens=sessao.rotacao_imagens,
             ordem_condicoes=list(SEQUENCIAS[sessao.sequencia]),
             dispositivo=sessao.dispositivo, usa_fones=sessao.usa_fones, volume=sessao.volume,
@@ -195,7 +196,7 @@ class EstudoAudiovisualServico:
             bloco_liberado=sessao.bloco_liberado, concluidas=sum(t.concluida for t in posicoes),
             total=len(posicoes), situacao=situacao, proxima=proxima, tentativas=posicoes,
             blocos=[BlocoResposta(
-                posicao=i, condicao=condicao, total=12,
+                posicao=i, condicao=condicao, total=sum(t.bloco == i for t in posicoes),
                 concluidas=sum(t.concluida and t.bloco == i for t in posicoes),
             ) for i, condicao in enumerate(SEQUENCIAS[sessao.sequencia], 1)],
             questionario_pendente=pendente,

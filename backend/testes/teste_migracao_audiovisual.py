@@ -50,21 +50,21 @@ def test_migracao_audiovisual_preserva_simples_e_impede_perda_de_sessoes():
         with Session(isolado) as banco:
             sessao = EstudoAudiovisualServico(banco).criar(pid, dados)
             sid = sessao.id
-            assert len(sessao.tentativas) == 36
+            assert len(sessao.tentativas) == 9
         with isolado.begin() as banco:
             assert banco.scalar(text("SELECT proxima FROM distribuicoes_protocolos WHERE versao='ESTUDO_A_V2'")) == 1
-            assert banco.scalar(text("SELECT proxima FROM distribuicoes_protocolos WHERE versao='ESTUDO_AUDIOVISUAL_V1'")) == 1
+            assert banco.scalar(text("SELECT proxima FROM distribuicoes_protocolos WHERE versao='ESTUDO_AUDIOVISUAL_V2'")) == 1
             assert banco.scalar(text("SELECT count(*) FROM pg_indexes WHERE schemaname=:esquema AND indexname='uq_audiovisual_combinacao'"), {"esquema": esquema}) == 1
             with pytest.raises(IntegrityError):
                 with banco.begin_nested():
-                    banco.execute(text("UPDATE tentativas_audiovisuais SET imagem_id=NULL WHERE condicao_visual='BAIXA'"))
+                    banco.execute(text("UPDATE tentativas_audiovisuais SET imagem_id=NULL WHERE condicao_visual='ALTA'"))
         tentativa = migrar("downgrade", "0005_estudo_a_nove", verificar=False)
         assert tentativa.returncode != 0
         assert "Downgrade recusado" in tentativa.stderr
         with Session(isolado) as banco:
             assert EstudoServico.resposta(EstudoServico(banco).obter(pid)).model_dump(mode="json") == antes
             assert EstudoAudiovisualServico(banco).obter(pid).id == sid
-            assert banco.scalar(text("SELECT version_num FROM alembic_version")) == "0006_estudo_audiovisual"
+            assert banco.scalar(text("SELECT version_num FROM alembic_version")) == "0007_audiovisual_nove"
     finally:
         isolado.dispose()
         with motor.begin() as banco:

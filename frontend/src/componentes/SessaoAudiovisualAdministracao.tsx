@@ -11,9 +11,10 @@ export function SessaoAudiovisualAdministracao({ sessao: s }: { sessao: SessaoAu
   return <details className="border-b border-destaque-claro last:border-b-0">
     <summary className="cursor-pointer p-5 text-sm leading-6">
       <span className="font-semibold">Participante {s.nome_participante}</span>
-      <span className="ml-3 inline-flex flex-wrap gap-3 text-texto-secundario"><span>{s.concluidas}/{s.total} tentativas</span><span>{situacoes[s.situacao]}</span></span>
+      <span className="ml-3 inline-flex flex-wrap gap-3 text-texto-secundario"><span>{s.concluidas}/{s.total} tentativas</span><span>{s.arquivada ? s.concluida_em ? 'Arquivada · concluída' : 'Arquivada · incompleta' : situacoes[s.situacao]}</span></span>
     </summary>
     <div className="space-y-5 border-t border-destaque-claro p-4 sm:p-6">
+      {!s.arquivada && <p className="text-sm">Referência ESTUDO_A_V2: {s.controle_concluido ? 'estudo simples concluído' : 'sem estudo simples concluído'}.</p>}
       <dl className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
         <div><dt className="text-texto-secundario">Dispositivo</dt><dd>{{ COMPUTADOR: 'Computador', CELULAR: 'Celular', TABLET: 'Tablet', OUTRO: 'Outro' }[s.dispositivo] ?? s.dispositivo}</dd></div>
         <div><dt className="text-texto-secundario">Fones</dt><dd>{s.usa_fones ? 'Sim' : 'Não'}</dd></div>
@@ -48,11 +49,12 @@ export function SessaoAudiovisualAdministracao({ sessao: s }: { sessao: SessaoAu
         <p className="whitespace-pre-wrap break-words">Comentário: {s.comentario || (s.concluida_em ? 'Não informado' : 'Pendente')}</p>
       </section>
       <details className="text-sm"><summary className="min-h-11 cursor-pointer py-3 font-medium">Identificação audiovisual</summary>
-        <dl className="grid gap-3 break-all sm:grid-cols-2">
+        {!s.arquivada && <p className="text-sm">Referência ESTUDO_A_V2: {s.controle_concluido ? 'estudo simples concluído' : 'sem estudo simples concluído'}.</p>}
+      <dl className="grid gap-3 break-all sm:grid-cols-2">
           <div><dt>Participante</dt><dd className="font-mono">{s.codigo_participante}</dd></div>
           <div><dt>Sessão</dt><dd className="font-mono">{s.id}</dd></div>
           <div><dt>Sequência / rotação</dt><dd>{s.sequencia + 1} / {s.rotacao_imagens + 1}</dd></div>
-          <div><dt>Conclusão</dt><dd>{s.concluida_em ? formatarData(s.concluida_em) : 'Em andamento'}</dd></div>
+          <div><dt>Conclusão</dt><dd>{s.concluida_em ? formatarData(s.concluida_em) : s.arquivada ? 'Arquivada incompleta' : 'Em andamento'}</dd></div>
         </dl>
       </details>
     </div>

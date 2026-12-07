@@ -13,6 +13,7 @@ import { AdministracaoLivre } from '../componentes/AdministracaoLivre';
 import { baixarCSV } from '../servicos/administracao';
 import { BarraSuperior } from '../componentes/BarraSuperior';
 import { AdministracaoAudiovisual } from '../componentes/AdministracaoAudiovisual';
+import type { VersaoAudiovisual } from '../servicos/administracao_audiovisual';
 import { baixarCSVAudiovisual } from '../servicos/administracao_audiovisual';
 
 const AREAS = [['PESQUISA', 'Pesquisa'], ['LIVRE', 'Modo livre'], ['AUDIOVISUAL', 'Estudo audiovisual']] as const;
@@ -110,6 +111,7 @@ export function Administracao() {
   } = usarAdministracao();
 
   const [area, definirArea] = useState<AreaAdministracao>('PESQUISA');
+  const [versaoAudiovisual, definirVersaoAudiovisual] = useState<VersaoAudiovisual>('ESTUDO_AUDIOVISUAL_V2');
   const [atualizacao, definirAtualizacao] = useState(0);
   const [erroExportacao, definirErroExportacao] = useState<string | null>(null);
   const [exportando, definirExportando] = useState(false);
@@ -211,7 +213,7 @@ export function Administracao() {
                 definirExportando(true);
                 definirErroExportacao(null);
                 try {
-                  if (area === 'AUDIOVISUAL') await baixarCSVAudiovisual(token);
+                  if (area === 'AUDIOVISUAL') await baixarCSVAudiovisual(token, versaoAudiovisual);
                   else await baixarCSV(token, area === 'LIVRE' ? 'LIVRE' : 'ESTUDO_A');
                 }
                 catch (e) { definirErroExportacao(e instanceof Error ? e.message : 'Falha na exportação'); }
@@ -227,7 +229,7 @@ export function Administracao() {
           {token && area === 'PESQUISA' && <AdministracaoEstudo key={`pesquisa-${atualizacao}`} token={token} />}
         </div>
         <div id="painel-AUDIOVISUAL" role="tabpanel" aria-labelledby="aba-AUDIOVISUAL" hidden={area !== 'AUDIOVISUAL'} tabIndex={0}>
-          {token && area === 'AUDIOVISUAL' && <AdministracaoAudiovisual key={`audiovisual-${atualizacao}`} token={token} />}
+          {token && area === 'AUDIOVISUAL' && <AdministracaoAudiovisual key={`audiovisual-${atualizacao}`} token={token} versao={versaoAudiovisual} onVersao={definirVersaoAudiovisual} />}
         </div>
         <div id="painel-LIVRE" role="tabpanel" aria-labelledby="aba-LIVRE" hidden={area !== 'LIVRE'} tabIndex={0} className="space-y-6">
         {token && area === 'LIVRE' && <AdministracaoLivre key={`livre-${atualizacao}`} token={token} />}

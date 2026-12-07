@@ -45,7 +45,10 @@ por esse Compose.
 
 O [script de inicialização](backend/iniciar.sh) executa `alembic upgrade head`
 antes de iniciar a API. A migração `0006_estudo_audiovisual` adiciona as tabelas e
-o contador da parte 3 sem converter os dados antigos. As fotos selecionadas já
+o contador da parte 3 sem converter os dados antigos. A `0007_audiovisual_nove`
+habilita a V2 de nove tentativas, preserva a V1 arquivada e seu contador e
+vincula as tentativas à versão da sessão. API e frontend devem ser publicados
+juntos; páginas antigas recebem 409 ao tentar gravar e precisam ser atualizadas. As fotos selecionadas já
 integram o build do frontend; o ZIP completo do OASIS não é necessário no servidor.
 
 O código da parte 3 foi validado em bancos descartáveis. Antes da coleta oficial,
@@ -66,7 +69,9 @@ docker compose -f compose.prod.yml up -d
 ```
 
 Voltar a imagem **não desfaz migrações**. Verifique a compatibilidade da versão
-anterior com o banco; o downgrade audiovisual é recusado se houver sessões,
+anterior com o banco; a migração 0007 não é compatível com gravações da API V1
+e seu downgrade é recusado se houver sessões V2. O downgrade da 0006 também
+é recusado se houver sessões audiovisuais,
 para impedir perda da coleta. Preserve os backups e o volume do banco.
 
 ```bash

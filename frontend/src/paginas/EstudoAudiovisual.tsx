@@ -116,7 +116,7 @@ export function EstudoAudiovisual({ participanteId }: { participanteId: string }
 
   const ativa = rodada.estado === 'ativa';
   const totalBlocoAtual = sessao?.blocos.find(b => b.posicao === sessao.proxima?.bloco)?.total
-    ?? (sessao ? sessao.total / sessao.ordem_condicoes.length : 12);
+    ?? (sessao ? sessao.total / sessao.ordem_condicoes.length : 3);
   const protegida = ['ativa', 'preparando', 'preparacao', 'salvando', 'confirmacao'].includes(rodada.estado);
   return (
     <div className={`min-h-screen ${ativa ? 'bg-principal text-branco' : 'bg-fundo text-principal'}`}>
@@ -129,7 +129,7 @@ export function EstudoAudiovisual({ participanteId }: { participanteId: string }
         {carregando ? <IndicadorCarregamento mensagem="Consultando sessão..." /> : !consultaConfirmada ? null : !sessao ? (
           <section className="bg-branco rounded-2xl p-6 space-y-5 border border-destaque-claro lg:grid lg:grid-cols-2 lg:gap-10 lg:space-y-0 lg:p-10">
             <div className="space-y-5">
-              <p>Você vai estimar intervalos de 5, 10 e 15 segundos, em condições de silêncio ou bipes e com ou sem fotografias estáticas. São 36 tentativas, organizadas em três blocos de 12, com pausas livres entre os blocos.</p>
+              <p>Você vai estimar intervalos de 5, 10 e 15 segundos, em condições de silêncio ou bipes, sempre com uma fotografia estática. São 9 tentativas, organizadas em três blocos de 3, com pausas livres entre os blocos.</p>
               <p>Antes de cada tentativa, informaremos o tempo-alvo. Toque em Finalizar quando acreditar que esse intervalo terminou. Estime sem contar segundos nem usar os bipes como contagem.</p>
               <p>A participação é voluntária. Você pode interromper ou sair a qualquer momento. Guardaremos suas estimativas e respostas com um identificador, as condições apresentadas, a categoria de dispositivo, o uso declarado de fones e o volume configurado para análise acadêmica. As fotografias incluem cenas de natureza, ambientes e atividades. Este estudo é independente do estudo simples e não altera o acesso ao modo livre.</p>
               <label className="flex gap-3 items-start min-h-12"><input type="checkbox" checked={consentimento} onChange={e => definirConsentimento(e.target.checked)} className="mt-1 h-5 w-5" />Li a explicação e concordo em participar.</label>

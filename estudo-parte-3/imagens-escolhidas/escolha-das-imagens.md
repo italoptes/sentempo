@@ -1,6 +1,6 @@
 # Imagens escolhidas para o Sentempo
 
-Seleção definida em **6 de dezembro de 2026**: nove imagens do OASIS, distribuídas em três grupos de ativação emocional. Os arquivos desta pasta são cópias dos originais, com nomes e conteúdo preservados.
+**Revisão de 7 de dezembro de 2026:** a V2 usa apenas **I704 (Sailing 1), I662 (Research 1) e I476 (Lightning 3)**, do grupo de alta ativação selecionado para o Sentempo. As seis imagens de baixa e média ativação permanecem nesta pasta como histórico da V1, sem uso nas novas tentativas. A seleção original de nove imagens foi definida em 6 de dezembro de 2026. Os arquivos desta pasta são cópias dos originais, com nomes e conteúdo preservados.
 
 ## Por que usamos o OASIS
 
@@ -31,9 +31,9 @@ O pacote completo pode ser obtido na página oficial. Nesta seleção, versionam
 
 ## Relação com o nosso estudo
 
-No Sentempo, investigaremos se a presença e o nível de ativação das imagens alteram o tempo produzido pelo participante e se essa diferença depende do som. O estudo combina **quatro condições visuais** (sem imagem, baixa, média e alta ativação), **três sonoras** (silêncio, bip lento e bip rápido) e **três alvos** (5, 10 e 15 segundos): **36 tentativas por participante**. A [matriz por tempo-alvo e a organização dos blocos](../planejamento.md#como-as-36-tentativas-são-formadas) estão no planejamento.
+Na versão atual, investigamos a presença de imagens na produção temporal, usando as fotos do grupo de alta ativação como estímulo escolhido. São **três sons × três alvos (5, 10 e 15 segundos) = nove tentativas**, todas com foto. A referência sem imagem é o estudo simples ESTUDO_A_V2. A [matriz e as regras atuais](../planejamento.md#protocolo-atual-nove-tentativas-com-imagens-de-alta-ativação) estão no planejamento. A V2 não compara níveis de ativação; as justificativas dos três grupos abaixo documentam a escolha original da V1 de 36 tentativas.
 
-Uma imagem permanece estática durante cada tentativa com foto. Cada grupo participa de nove tentativas; suas três imagens aparecem três vezes cada, uma vez com cada som e uma vez com cada alvo. Isso não acrescenta repetições à matriz: cada combinação de som, categoria visual e alvo continua ocorrendo uma única vez. O plano é salvo previamente, com distribuição equilibrada; não há sorteio livre de fotos a cada tentativa.
+Uma imagem permanece estática durante cada tentativa com foto. Na V2, apenas o grupo de alta ativação participa das nove tentativas; suas três imagens aparecem três vezes cada, uma vez com cada som e uma vez com cada alvo. Isso não acrescenta repetições à matriz: cada combinação de som, categoria visual e alvo continua ocorrendo uma única vez. O plano é salvo previamente, com distribuição equilibrada; não há sorteio livre de fotos a cada tentativa.
 
 Os nomes baixa, média e alta são **agrupamentos definidos para o Sentempo**, não classificações oficiais do OASIS. As imagens selecionadas têm médias de ativação separadas e médias de agradabilidade próximas:
 
@@ -51,12 +51,12 @@ Valores extraídos de `OASIS.csv`, arredondados para duas casas. As médias dos 
 
 | Grupo | ID OASIS | Imagem | Ativação | Agradabilidade | Justificativa |
 |---|---|---|---:|---:|---|
-| Baixa | I460 | [Lake 6 — cena à beira de lago](Lake%206.jpg) | 2,48 | 4,48 | Baixa ativação avaliada, com agradabilidade próxima à dos demais grupos. |
-| Baixa | I774 | [Snow 2 — neve](Snow%202.jpg) | 2,26 | 4,55 | Menor ativação do conjunto; acrescenta uma cena de conteúdo diferente ao grupo. |
-| Baixa | I803 | [Street 1 — rua](Street%201.jpg) | 2,66 | 4,55 | Mantém baixa ativação com uma cena urbana, evitando restringir o grupo à natureza. |
-| Média | I112 | [Camping 10 — barraca em ambiente gelado](Camping%2010.jpg) | 3,77 | 4,94 | Ativação intermediária e conteúdo distinto das outras duas imagens; é a mais agradável da seleção, diferença a observar no piloto. |
-| Média | I124 | [Car race 2 — corrida de carros](Car%20race%202.jpg) | 3,59 | 4,37 | Avaliação intermediária mesmo retratando ação; a escolha se apoia nas notas, não na associação intuitiva entre corrida e alta ativação. |
-| Média | I618 | [Performance 2 — evento com público](Performance%202.jpg) | 3,49 | 4,70 | Acrescenta uma cena coletiva com ativação intermediária e agradabilidade próxima às demais. |
-| Alta | I704 | [Sailing 1 — pessoas em veleiro](Sailing%201.jpg) | 4,46 | 4,59 | Ativação maior sem baixa agradabilidade; amplia o conteúdo do grupo além das descargas elétricas. |
-| Alta | I662 | [Research 1 — equipamento com descargas elétricas](Research%201.jpg) | 4,38 | 4,49 | Ativação acima das imagens intermediárias e agradabilidade próxima à média do conjunto. |
-| Alta | I476 | [Lightning 3 — raios](Lightning%203.jpg) | 4,79 | 4,59 | Maior ativação da seleção, mantendo agradabilidade semelhante à das outras imagens de alta ativação. |
+| Baixa (histórico V1) | I460 | [Lake 6 — cena à beira de lago](Lake%206.jpg) | 2,48 | 4,48 | Baixa ativação avaliada, com agradabilidade próxima à dos demais grupos. |
+| Baixa (histórico V1) | I774 | [Snow 2 — neve](Snow%202.jpg) | 2,26 | 4,55 | Menor ativação do conjunto; acrescenta uma cena de conteúdo diferente ao grupo. |
+| Baixa (histórico V1) | I803 | [Street 1 — rua](Street%201.jpg) | 2,66 | 4,55 | Mantém baixa ativação com uma cena urbana, evitando restringir o grupo à natureza. |
+| Média (histórico V1) | I112 | [Camping 10 — barraca em ambiente gelado](Camping%2010.jpg) | 3,77 | 4,94 | Ativação intermediária e conteúdo distinto das outras duas imagens; é a mais agradável da seleção, diferença a observar no piloto. |
+| Média (histórico V1) | I124 | [Car race 2 — corrida de carros](Car%20race%202.jpg) | 3,59 | 4,37 | Avaliação intermediária mesmo retratando ação; a escolha se apoia nas notas, não na associação intuitiva entre corrida e alta ativação. |
+| Média (histórico V1) | I618 | [Performance 2 — evento com público](Performance%202.jpg) | 3,49 | 4,70 | Acrescenta uma cena coletiva com ativação intermediária e agradabilidade próxima às demais. |
+| Alta (ativa V2) | I704 | [Sailing 1 — pessoas em veleiro](Sailing%201.jpg) | 4,46 | 4,59 | Ativação maior sem baixa agradabilidade; amplia o conteúdo do grupo além das descargas elétricas. |
+| Alta (ativa V2) | I662 | [Research 1 — equipamento com descargas elétricas](Research%201.jpg) | 4,38 | 4,49 | Ativação acima das imagens intermediárias e agradabilidade próxima à média do conjunto. |
+| Alta (ativa V2) | I476 | [Lightning 3 — raios](Lightning%203.jpg) | 4,79 | 4,59 | Maior ativação da seleção, mantendo agradabilidade semelhante à das outras imagens de alta ativação. |

@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import Response
@@ -13,6 +13,7 @@ roteador = APIRouter(
     dependencies=[Depends(exigir_administrador)],
 )
 Banco = Annotated[Session, Depends(obter_sessao)]
+Versao = Literal["ESTUDO_AUDIOVISUAL_V2", "ESTUDO_AUDIOVISUAL_V1"]
 
 
 @roteador.get("")
@@ -20,14 +21,15 @@ def consultar_painel(
     banco: Banco,
     pagina: Annotated[int, Query(ge=1)] = 1,
     tamanho: Annotated[int, Query(ge=1, le=100)] = 10,
+    versao: Versao = "ESTUDO_AUDIOVISUAL_V2",
 ) -> dict:
-    return RelatorioAudiovisualServico(banco).painel(pagina, tamanho)
+    return RelatorioAudiovisualServico(banco, versao).painel(pagina, tamanho)
 
 
 @roteador.get("/exportacao.csv")
-def exportar_csv(banco: Banco) -> Response:
+def exportar_csv(banco: Banco, versao: Versao = "ESTUDO_AUDIOVISUAL_V2") -> Response:
     return Response(
-        content=RelatorioAudiovisualServico(banco).gerar_csv().encode("utf-8"),
+        content=RelatorioAudiovisualServico(banco, versao).gerar_csv().encode("utf-8"),
         media_type="text/csv; charset=utf-8",
-        headers={"Content-Disposition": 'attachment; filename="sentempo-estudo-audiovisual-v1.csv"'},
+        headers={"Content-Disposition": f'attachment; filename="sentempo-{versao.lower().replace("_", "-")}.csv"'},
     )

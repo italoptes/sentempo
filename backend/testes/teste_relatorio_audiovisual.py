@@ -17,7 +17,7 @@ URL = "/api/administracao/estudo-audiovisual"
 DADOS = SessaoCriacao(consentimento=True, audio_testado=True, dispositivo="COMPUTADOR", usa_fones=True, volume="0.5")
 
 
-def criar_amostra(nome, erro, quantidade=36, completa=True, comentario=None):
+def criar_amostra(nome, erro, quantidade=9, completa=True, comentario=None):
     with _FabricaSessaoTestes() as banco:
         participante = Participante(nome=nome, nome_normalizado=nome.casefold(), codigo="0042")
         banco.add(participante)
@@ -64,7 +64,7 @@ def test_painel_vazio_nao_inventa_medias(cliente, token_administrativo):
     assert p["sessoes_total"] == p["sessoes_completas"] == p["sessoes_em_andamento"] == p["tentativas_confirmadas"] == 0
     assert p["sessoes"] == [] and p["total_paginas"] == 0
     for origem in (p["analise"], p["acompanhamento"]):
-        assert len(origem["estatisticas"]) == 36
+        assert len(origem["estatisticas"]) == 9
         assert all(e["quantidade"] == 0 and e["erro_medio_ms"] is None for e in origem["estatisticas"])
     resposta = cliente.get(URL + "/exportacao.csv", headers=cabecalho(token_administrativo))
     assert resposta.text.startswith("\ufeff")
@@ -79,7 +79,7 @@ def test_medias_completas_acompanhamento_parcial_e_paginacao(cliente, token_admi
     primeira = cliente.get(URL + "?pagina=1&tamanho=1", headers=h).json()
     segunda = cliente.get(URL + "?pagina=2&tamanho=1", headers=h).json()
     assert primeira["sessoes_total"] == 3 and primeira["sessoes_completas"] == 2
-    assert primeira["sessoes_em_andamento"] == 1 and primeira["tentativas_confirmadas"] == 73
+    assert primeira["sessoes_em_andamento"] == 1 and primeira["tentativas_confirmadas"] == 19
     assert primeira["total_paginas"] == 3 and len(primeira["sessoes"]) == 1
     assert primeira["analise"] == segunda["analise"]
     assert primeira["acompanhamento"] == segunda["acompanhamento"]
@@ -110,7 +110,7 @@ def test_csv_tem_identificadores_estados_questionarios_e_protecao_de_formula(cli
     resposta = cliente.get(URL + "/exportacao.csv", headers=cabecalho(token_administrativo))
     assert resposta.status_code == 200 and "attachment" in resposta.headers["content-disposition"]
     linhas = list(csv.DictReader(io.StringIO(resposta.text.lstrip("\ufeff")), delimiter=";"))
-    assert len(linhas) == 38
+    assert len(linhas) == 11
     assert {l["origem"] for l in linhas} == {"ESTUDO_AUDIOVISUAL"}
     assert {l["versao_protocolo"] for l in linhas} == {VERSAO}
     assert "Nome Privado" not in resposta.text
@@ -143,4 +143,71 @@ def test_relatorios_antigos_nao_mudam_quando_audiovisual_recebe_dados(cliente, t
     criar_amostra("Somente Audiovisual", 500)
     assert [cliente.get(url, headers=h).text for url in urls] == antes
     painel = cliente.get(URL, headers=h).json()
-    assert painel["sessoes_total"] == 2 and painel["tentativas_confirmadas"] == 37
+    assert painel["sessoes_total"] == 2 and painel["tentativas_confirmadas"] == 10
+
+
+def test_historico_arquivado_separado_e_nova_entrada_livre(cliente, participante, token_administrativo):
+    from app.entidades.estudo_audiovisual import TentativaAudiovisual
+    from app.servicos.plano_estudo_visual import gerar_plano_visual, CONDICOES_SONORAS, VERSAO_HISTORICA
+    with _FabricaSessaoTestes() as banco:
+        antiga = SessaoAudiovisual(participante_id=uuid.UUID(participante["id"]),
+            versao_protocolo=VERSAO_HISTORICA, sequencia=0, rotacao_imagens=0,
+            bloco_liberado=1, dispositivo="COMPUTADOR", usa_fones=True, volume=Decimal("0.5"))
+        for p in gerar_plano_visual(ordem_sonora=CONDICOES_SONORAS, rotacao_imagens=0, versao_protocolo=VERSAO_HISTORICA):
+            antiga.tentativas.append(TentativaAudiovisual(**vars(p)))
+        primeira = antiga.tentativas[0]
+        primeira.resultado_ms = Decimal(primeira.tempo_alvo_ms) + 100
+        primeira.erro_ms = primeira.erro_absoluto_ms = Decimal(100)
+        primeira.erro_relativo_percentual = (Decimal(10000) / primeira.tempo_alvo_ms).quantize(Decimal("0.000001"))
+        primeira.erro_absoluto_relativo_percentual = primeira.erro_relativo_percentual
+        primeira.concluida_em = datetime.now(timezone.utc)
+        banco.add(antiga)
+        banco.commit()
+        sid = antiga.id
+        tid = antiga.tentativas[0].id
+    publica = f"/api/participantes/{participante['id']}/estudo-audiovisual"
+    assert cliente.get(publica).json() is None
+    nova = cliente.post(publica, json=DADOS.model_dump(mode="json"), headers={"X-Protocolo-Audiovisual": VERSAO}).json()
+    assert nova["total"] == 9 and nova["id"] != str(sid)
+    assert cliente.post(publica + f"/tentativas/{tid}", json={"resultado_ms": 5000},
+                        headers={"X-Protocolo-Audiovisual": VERSAO}).status_code == 409
+    atual = cliente.get(URL, headers=cabecalho(token_administrativo)).json()
+    historico = cliente.get(URL + "?versao=ESTUDO_AUDIOVISUAL_V1", headers=cabecalho(token_administrativo)).json()
+    assert atual["sessoes_total"] == historico["sessoes_total"] == 1
+    assert len(atual["analise"]["estatisticas"]) == 9
+    assert len(historico["analise"]["estatisticas"]) == 36
+    assert historico["arquivada"] is True
+    assert historico["sessoes"][0]["arquivada"] is True
+    assert historico["sessoes"][0]["concluida_em"] is None
+    assert historico["sessoes"][0]["total"] == 36
+    assert atual["controle"]["sem_referencia"] == 1
+    assert atual["tentativas_confirmadas"] == 0 and historico["tentativas_confirmadas"] == 1
+    exportacao = cliente.get(URL + "/exportacao.csv?versao=ESTUDO_AUDIOVISUAL_V1", headers=cabecalho(token_administrativo))
+    antigas = list(csv.DictReader(io.StringIO(exportacao.text.lstrip("\ufeff")), delimiter=";"))
+    assert len(antigas) == 1
+    assert antigas[0]["versao_protocolo"] == VERSAO_HISTORICA
+    assert antigas[0]["situacao_sessao"] == "ARQUIVADA_INCOMPLETA"
+    assert antigas[0]["sessao_concluida_em"] == "" and antigas[0]["erro_ms"] == "100.000"
+    assert cliente.get(URL + "?versao=INVALIDA", headers=cabecalho(token_administrativo)).status_code == 422
+
+
+def test_controle_apenas_simples_v2_concluido_e_identificado_no_csv(cliente, token_administrativo):
+    pid, _, _ = criar_amostra("Com Controle", 100)
+    criar_amostra("Sem Controle", 100, quantidade=1, completa=False)
+    h = cabecalho(token_administrativo)
+    with _FabricaSessaoTestes() as banco:
+        simples = EstudoServico(banco).criar(pid, DADOS)
+        controle_id = simples.id
+    assert cliente.get(URL, headers=h).json()["controle"]["com_referencia"] == 0
+    with _FabricaSessaoTestes() as banco:
+        from app.entidades.estudo import SessaoEstudo
+        # Simula uma referência finalizada; métricas simples são testadas no fluxo próprio.
+        banco.get(SessaoEstudo, controle_id).concluida_em = datetime.now(timezone.utc)
+        banco.commit()
+    painel = cliente.get(URL, headers=h).json()
+    assert painel["controle"] == {"versao_protocolo": "ESTUDO_A_V2", "com_referencia": 1,
+                                   "sem_referencia": 1, "ambas_concluidas": 1}
+    assert next(s for s in painel["sessoes"] if s["codigo_participante"] == str(pid))["controle_concluido"]
+    linhas = list(csv.DictReader(io.StringIO(cliente.get(URL + "/exportacao.csv", headers=h).text.lstrip("\ufeff")), delimiter=";"))
+    assert {l["controle_sessao_id"] for l in linhas if l["codigo_participante"] == str(pid)} == {str(controle_id)}
+    assert all(not l["controle_sessao_id"] for l in linhas if l["codigo_participante"] != str(pid))

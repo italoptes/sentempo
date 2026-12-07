@@ -27,10 +27,10 @@ npm run build
 |---|---|
 | `/` | Entrada e identificação do participante. |
 | `/inicio` | Audiovisual em destaque; estudo simples e modo livre em “Outras experiências”. |
-| `/estudo-audiovisual` | Consentimento, áudio, 36 tentativas, questionários, pausas, retomada e resultados. |
+| `/estudo-audiovisual` | Consentimento próprio da V2, áudio, 9 tentativas com foto, questionários, pausas, retomada e resultados. Entrada livre, sem exigir o estudo simples. |
 | `/estudo-a` | Estudo simples de 9 tentativas, independente do audiovisual. |
 | `/modo-livre` | Jogo liberado após concluir o estudo simples e seus questionários. |
-| `/administracao` | Acesso autenticado às abas Pesquisa, Modo livre e Estudo audiovisual, com exportações separadas. |
+| `/administracao` | Acesso autenticado às abas Pesquisa, Modo livre e Estudo audiovisual, com exportações separadas. No audiovisual, o seletor distingue V2 atual (9) e V1 arquivada (36), sem continuação das antigas. |
 
 As fotos selecionadas são mantidas em `public/images/estudo-audiovisual/`,
 nomeadas pelo ID OASIS. A imagem é preparada antes da medição, sem ser mostrada

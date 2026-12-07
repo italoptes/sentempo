@@ -20,16 +20,16 @@ afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 it('carrega e decodifica somente a imagem planejada antes de liberá-la', async () => {
   const promessa = prepararImagemEstudo(posicao, new AbortController().signal);
-  expect(ultima().src).toBe('/images/estudo-audiovisual/I460.jpg');
+  expect(ultima().src).toBe('/images/estudo-audiovisual/I662.jpg');
   expect(ultima().decode).not.toHaveBeenCalled();
   ultima().onload?.();
-  expect(await promessa).toBe('/images/estudo-audiovisual/I460.jpg');
+  expect(await promessa).toBe('/images/estudo-audiovisual/I662.jpg');
   expect(ultima().decode).toHaveBeenCalledOnce();
 });
 
 it('não carrega foto na condição sem imagem e rejeita imagens fora da categoria', async () => {
-  expect(await prepararImagemEstudo(criarSessaoAudiovisual().tentativas[0], new AbortController().signal)).toBeNull();
-  expect(() => enderecoImagemEstudo({ ...posicao, imagem_id: 'I476' })).toThrow();
+  expect(await prepararImagemEstudo({ ...posicao, condicao_visual: 'SEM_IMAGEM', imagem_id: null }, new AbortController().signal)).toBeNull();
+  expect(() => enderecoImagemEstudo({ ...posicao, imagem_id: 'I460' })).toThrow();
   expect(() => enderecoImagemEstudo({ ...posicao, imagem_id: '../outra' })).toThrow();
   expect(() => enderecoImagemEstudo({ ...posicao, condicao_visual: 'SEM_IMAGEM' })).toThrow();
 });

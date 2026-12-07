@@ -25,6 +25,7 @@ class PosicaoAudiovisualResposta(BaseModel):
 
 
 class SessaoAudiovisualResposta(SessaoResposta):
+    arquivada: bool = False
     rotacao_imagens: int
     proxima: PosicaoAudiovisualResposta | None
     tentativas: list[PosicaoAudiovisualResposta]

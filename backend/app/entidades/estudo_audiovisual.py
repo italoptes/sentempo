@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Integer, Numeric, String, UniqueConstraint, func
+from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, ForeignKeyConstraint, Integer, Numeric, String, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.banco.base import Base
@@ -14,6 +14,7 @@ class SessaoAudiovisual(Base):
     __tablename__ = "sessoes_audiovisuais"
     __table_args__ = (
         UniqueConstraint("participante_id", "versao_protocolo", name="uq_audiovisual_participante_versao"),
+        UniqueConstraint("id", "versao_protocolo", name="uq_audiovisual_id_versao"),
         CheckConstraint("sequencia BETWEEN 0 AND 5", name="ck_audiovisual_sequencia"),
         CheckConstraint("rotacao_imagens BETWEEN 0 AND 2", name="ck_audiovisual_rotacao"),
         CheckConstraint("bloco_liberado BETWEEN 1 AND 3", name="ck_audiovisual_bloco"),
@@ -44,7 +45,14 @@ class TentativaAudiovisual(Base):
     __table_args__ = (
         UniqueConstraint("sessao_id", "ordem", name="uq_audiovisual_sessao_ordem"),
         UniqueConstraint("sessao_id", "condicao_sonora", "condicao_visual", "tempo_alvo_ms", name="uq_audiovisual_combinacao"),
-        CheckConstraint("bloco BETWEEN 1 AND 3 AND ordem BETWEEN (bloco - 1) * 12 + 1 AND bloco * 12", name="ck_audiovisual_posicao"),
+        ForeignKeyConstraint(["sessao_id", "versao_protocolo"],
+                             ["sessoes_audiovisuais.id", "sessoes_audiovisuais.versao_protocolo"],
+                             ondelete="CASCADE", name="fk_audiovisual_tentativa_versao"),
+        CheckConstraint(
+            "bloco BETWEEN 1 AND 3 AND ("
+            "(versao_protocolo = 'ESTUDO_AUDIOVISUAL_V1' AND ordem BETWEEN (bloco - 1) * 12 + 1 AND bloco * 12) OR "
+            "(versao_protocolo = 'ESTUDO_AUDIOVISUAL_V2' AND ordem BETWEEN (bloco - 1) * 3 + 1 AND bloco * 3 "
+            "AND condicao_visual = 'ALTA' AND imagem_id IS NOT NULL))", name="ck_audiovisual_posicao"),
         CheckConstraint("tempo_alvo_ms IN (5000, 10000, 15000)", name="ck_audiovisual_tempo"),
         CheckConstraint("condicao_sonora IN ('SEM_ESTIMULO', 'LENTO', 'RAPIDO')", name="ck_audiovisual_som"),
         CheckConstraint(
@@ -67,7 +75,8 @@ class TentativaAudiovisual(Base):
         ),
     )
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
-    sessao_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("sessoes_audiovisuais.id", ondelete="CASCADE"), index=True)
+    sessao_id: Mapped[uuid.UUID] = mapped_column(index=True)
+    versao_protocolo: Mapped[str] = mapped_column(String(40), nullable=False, default="ESTUDO_AUDIOVISUAL_V2")
     ordem: Mapped[int] = mapped_column(Integer, nullable=False)
     bloco: Mapped[int] = mapped_column(Integer, nullable=False)
     condicao_sonora: Mapped[str] = mapped_column(String(20), nullable=False)
