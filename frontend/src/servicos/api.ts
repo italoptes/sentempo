@@ -8,6 +8,7 @@ interface OpcoesRequisicao {
   metodo?: MetodoHTTP;
   corpo?: unknown;
   token?: string | null;
+  protocoloAudiovisual?: string;
 }
 
 export class ErroAPI extends Error {
@@ -24,11 +25,12 @@ export class ErroAPI extends Error {
 
 export async function requisicao<T>(
   caminho: string,
-  { metodo = 'GET', corpo, token }: OpcoesRequisicao = {},
+  { metodo = 'GET', corpo, token, protocoloAudiovisual }: OpcoesRequisicao = {},
 ): Promise<T> {
   const cabecalhos: Record<string, string> = {
     'Content-Type': 'application/json',
   };
+  if (protocoloAudiovisual) cabecalhos['X-Protocolo-Audiovisual'] = protocoloAudiovisual;
   if (token) {
     cabecalhos['Authorization'] = `Bearer ${token}`;
   }

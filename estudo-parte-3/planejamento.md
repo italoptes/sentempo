@@ -1,108 +1,82 @@
 # Sentempo — planejamento do estudo, parte 3
 
-**Última atualização: 6 de dezembro de 2026. Status: gerador do plano e apresentação na interface implementados; persistência e coleta da parte 3 ainda não ativadas.**
+**Atualizado em 7 de dezembro de 2026.** A revisão para nove tentativas está **implementada como `ESTUDO_AUDIOVISUAL_V2`**. A versão anterior de 36 tentativas permanece arquivada para consulta. O trabalho está registrado na branch `codex/5-estudo-parte-3` e acompanhado na [issue #5](https://github.com/italoptes/sentempo/issues/5). Revisão da equipe e piloto ainda pendentes; os testes técnicos não iniciaram a coleta oficial.
 
-Trabalho acompanhado na [issue #5](https://github.com/italoptes/sentempo/issues/5), na branch local `codex/5-estudo-parte-3`.
+Este é o documento de referência do estudo audiovisual. **Toda mudança de planejamento deve atualizar as seções afetadas e o histórico na mesma entrega.** Após o início da coleta, alterações de protocolo precisam de identificação por versão, sem modificar retrospectivamente sessões realizadas.
 
-Este é o documento de referência da terceira parte do estudo. **Toda alteração no planejamento deve atualizar as seções afetadas e o histórico ao final**, na mesma entrega da mudança. Decisões pendentes não devem ser tratadas como regras aprovadas. Depois do início da coleta, mudanças de protocolo precisam ser identificadas por versão, sem modificar retrospectivamente as sessões já realizadas.
+## Protocolo atual: nove tentativas com imagens de alta ativação
 
-## O que queremos investigar
+Após o feedback do professor, a terceira etapa deixa de comparar níveis de ativação e retira a condição sem imagem. Todas as tentativas têm uma foto do grupo de alta ativação selecionado para o Sentempo. Os alvos de **5, 10 e 15 segundos permanecem**.
 
-A proposta parte da sugestão do professor de acrescentar imagens às condições de silêncio, bip lento e bip rápido. A pergunta é: **a presença e o nível de ativação emocional das imagens alteram o tempo produzido pelo participante? Essa diferença depende da condição sonora?**
-
-A tarefa permanece a do Sentempo: a pessoa conhece um tempo-alvo, inicia a tentativa e toca em **Finalizar** quando acredita que esse tempo passou. É uma tarefa de produção temporal. O estudo compara respostas; não pressupõe que uma categoria fará o tempo parecer maior ou menor.
-
-## Desenho escolhido
-
-Cada participante realiza todas as combinações de quatro condições visuais, três sonoras e três tempos-alvo. São **36 tentativas, uma por combinação**, sem repetições adicionais.
-
-| Condição visual | Silêncio | Bip lento — 60 BPM | Bip rápido — 120 BPM | Total |
+| Som do bloco | Alvo de 5 s | Alvo de 10 s | Alvo de 15 s | Total |
 |---|---|---|---|---:|
-| Sem imagem | 5, 10 e 15 s | 5, 10 e 15 s | 5, 10 e 15 s | 9 |
-| Baixa ativação | 5, 10 e 15 s | 5, 10 e 15 s | 5, 10 e 15 s | 9 |
-| Média ativação | 5, 10 e 15 s | 5, 10 e 15 s | 5, 10 e 15 s | 9 |
-| Alta ativação | 5, 10 e 15 s | 5, 10 e 15 s | 5, 10 e 15 s | 9 |
-| **Total** | **12** | **12** | **12** | **36** |
+| Silêncio | 1 tentativa com foto | 1 tentativa com foto | 1 tentativa com foto | 3 |
+| Bip lento — 60 BPM | 1 tentativa com foto | 1 tentativa com foto | 1 tentativa com foto | 3 |
+| Bip rápido — 120 BPM | 1 tentativa com foto | 1 tentativa com foto | 1 tentativa com foto | 3 |
+| **Total** | **3** | **3** | **3** | **9** |
 
-Mantemos os alvos de **5, 10 e 15 segundos**. A retirada dos 15 segundos foi apenas uma ideia e não faz parte do planejamento atual. A soma dos tempos-alvo é de seis minutos; a sessão completa inclui preparação, respostas e pausas e terá sua duração medida no piloto.
+São **três blocos de três tentativas**, organizados pelo som. Em silêncio há imagem sem bip; nos demais blocos, imagem e bip juntos. Não há uma rodada adicional sem imagem.
 
-Não usaremos vídeos, animações, imagens pulsantes ou categorias de agradável versus desagradável como fatores adicionais. Baixa, média e alta se referem à **ativação emocional**, não à velocidade de uma animação.
+### Fotos, ordem e questionários
 
-## Imagens e distribuição
+- Permanecem ativas as fotos **I704 (Sailing 1), I662 (Research 1) e I476 (Lightning 3)**. As outras seis ficam documentadas como seleção histórica da primeira versão.
+- Cada foto aparece três vezes: uma vez por som e uma vez por alvo. Permanecem as seis ordens sonoras e três rotações das imagens, com contador próprio da nova versão e ciclo de 18 alocações.
+- Os três alvos são sorteados dentro de cada bloco, sem repetição. A restrição de três categorias visuais iguais seguidas deixa de se aplicar: agora todas são de alta ativação.
+- Mantêm-se preparação, teste de áudio, ausência de treino, confiança após cada tentativa, agradabilidade e ansiedade após cada bloco, pausas e questionário final. Todas as perguntas continuam permitindo não responder.
 
-Selecionamos nove fotografias estáticas do **OASIS**, três por nível de ativação. A seleção busca separar as médias de ativação mantendo a agradabilidade próxima entre os grupos. Os nomes dos grupos são definidos para o Sentempo, não classificações oficiais do banco.
+### Acesso e referência sem imagem
 
-As imagens, suas notas, justificativas, fontes e limitações estão em [imagens-escolhidas/escolha-das-imagens.md](imagens-escolhidas/escolha-das-imagens.md). Esse documento concentra a documentação dos estímulos para evitar duplicar a tabela aqui.
+**A entrada continua livre:** concluir o estudo simples não é requisito para iniciar o audiovisual. A referência sem imagem é o **ESTUDO_A_V2**, que usa os mesmos três sons e alvos; o protocolo histórico com pulsos aleatórios não será usado como equivalente.
 
-Cada categoria visual aparece em nove tentativas; cada uma de suas três imagens aparece **três vezes por participante**. A distribuição será equilibrada entre sons e alvos ao longo dos participantes. Não faremos sorteio livre de fotos a cada tentativa: o plano completo deve ser gerado e salvo antes da execução, permitindo retomada sem trocar estímulos ou ordem.
+Quando uma pessoa tiver concluído as duas etapas, será possível relacionar seus resultados por participante, som e alvo. O painel informa quantas pessoas têm essa referência e quantas não têm. Resultados sem referência continuam acessíveis, mas não entram como pares nessa comparação. As duas etapas não são fundidas em uma mesma média.
 
-O gerador implementado distribui as imagens de cada categoria de forma circular entre os três sons e os três alvos. Assim, cada foto aparece uma vez com cada som e uma vez com cada alvo. Há três rotações possíveis dessa distribuição; a camada de sessões ainda deverá alocar e persistir a rotação e a ordem sonora entre participantes.
+**Ideia registrada para uma revisão futura, não adotada agora:** exigir a conclusão do estudo simples antes do audiovisual facilitaria obter medidas das duas etapas para cada pessoa. Essa exigência também fixaria a ordem das experiências e precisaria ser considerada no planejamento. Comparar coletas em momentos diferentes não isola, por si só, o efeito da imagem; aprendizagem, ordem e contexto precisam ser considerados na análise. Alta ativação nas notas OASIS é um critério de seleção, não garantia de influência no tempo produzido.
 
-Uma única imagem permanece visível durante toda a tentativa, do início efetivo ao clique em Finalizar. Ela não muda nem avança conforme o tempo. Na condição sem imagem, a mesma região mantém o fundo padrão. Tamanho, posição e botão Finalizar devem permanecer consistentes.
+### Estrutura implementada e acesso técnico da V2
 
-## Como será a participação
+- **Plano:** `backend/app/servicos/plano_estudo_visual.py` concentra as versões, os visuais, os limites dos blocos e a distribuição circular. O serviço de sessões persiste as nove posições uma vez e retoma esse mesmo plano.
+- **Banco:** a migração `0007_audiovisual_nove`, posterior à `0006`, identifica a versão de cada tentativa e vincula-a à versão da sessão por chave estrangeira composta. As restrições aceitam blocos de 12 na V1 e de 3 na V2; na V2 exigem foto de alta ativação. O contador V1 é preservado e o V2 começa em zero. O downgrade é recusado se já houver sessão V2.
+- **Participação:** a rota de tela continua `/estudo-audiovisual`. A consulta da API retorna apenas a V2; uma participação V1 não dispensa o novo consentimento. Todas as operações `POST` exigem o cabeçalho `X-Protocolo-Audiovisual: ESTUDO_AUDIOVISUAL_V2`. Sem ele, ou com V1, a API responde 409 e pede atualização da página. IDs de tentativas antigas não são aceitos na sessão nova. A entrada não consulta a conclusão do estudo simples como requisito.
+- **Administração:** painel e CSV aceitam `versao=ESTUDO_AUDIOVISUAL_V2` (padrão) ou `versao=ESTUDO_AUDIOVISUAL_V1`. O seletor na aba audiovisual controla consulta e exportação. A análise principal usa sessões concluídas; o acompanhamento mantém todas as tentativas confirmadas da versão selecionada. A lista identifica V1 arquivada, completa ou incompleta.
+- **Controle:** o painel mostra participantes com referência concluída, sem referência concluída e com ambas as etapas concluídas. O CSV acrescenta `arquivada`, `controle_versao` e `controle_sessao_id`; campos de controle ficam vazios quando não há ESTUDO_A_V2 concluído. A associação é por UUID do participante. Para análise pareada, selecionar ambas as etapas concluídas e relacionar também som e alvo; a tela não calcula automaticamente um efeito nem mistura as médias dos estudos.
 
-1. **Preparação:** explicação neutra, consentimento, identificação do dispositivo, uso declarado de fones e teste de áudio com volume confortável. Orientar a estimar sem contar segundos ou bipes, sem revelar resultados esperados.
-2. **Execução:** três blocos sonoros de 12 tentativas. Cada bloco contém as quatro condições visuais nos três alvos. A ordem dos blocos será contrabalanceada entre participantes. Dentro de cada bloco, o sorteio **não permite três tentativas consecutivas com a mesma categoria visual ou com o mesmo tempo-alvo**. A regra inclui a categoria sem imagem e é aplicada separadamente em cada bloco, pois há pausa entre blocos.
-3. **Pausas e perguntas:** oferecer descanso entre blocos. O estudo atual já possui questionários de confiança, agradabilidade, ansiedade e estratégia; sua adaptação a esta versão ainda precisa ser fechada. Não acrescentar automaticamente perguntas a cada imagem.
-4. **Encerramento:** disponibilizar os resultados numéricos apenas ao final da sessão, evitando ajustes das próximas respostas a partir dos erros anteriores.
+A implantação deve executar `alembic upgrade head` antes da API atualizada, como já faz o Compose. A migração foi validada em banco descartável; **não foi aplicada à base real nesta entrega**. Ver [produção](../PRODUCAO.md).
 
-A tela ativa não mostra cronômetro, contagem regressiva, barra de progresso temporal ou rótulos como “imagem calma” e “imagem estimulante”. Silêncio não reproduz áudio; os dois ritmos mantêm o mesmo bip, duração e volume, mudando apenas o intervalo: 1.000 ou 500 ms.
+### Validação da revisão
 
-## Medição, resultados e preservação dos dados
+Backend: 95 testes aprovados em PostgreSQL isolado, incluindo migração real de sessões V1 completas e parciais, proteção contra perda no downgrade, restrições por versão, geração equilibrada, ciclo de 18 alocações, concorrência, fluxo de nove tentativas e relatórios separados. SQLite: 88 testes aprovados e sete específicos de PostgreSQL ignorados. Frontend: 69 testes aprovados, lint e build. A seleção e a exportação da versão arquivada têm cobertura própria. No Chrome, foi conferido o fluxo completo de nove tentativas com imagens reais, perguntas, pausas, interrupção e retomada, além do seletor de versões, CSV e painel em tela de celular, sem erros de JavaScript. Os testes técnicos usam perfis fictícios e não constituem coleta ou piloto científico.
 
-A preparação e o carregamento das imagens ficam fora da medição. O cliente mede o intervalo com `performance.now()`; o servidor valida o resultado e calcula as métricas. A coordenação entre exibição, áudio e início da medição deve ser verificada no piloto técnico.
+## Tarefa, medição e resultados
 
-| Medida | Cálculo | Uso |
-|---|---|---|
-| Erro assinado | resultado − alvo | Indica se a pessoa finalizou antes ou depois do alvo. |
-| Erro relativo assinado (%) | 100 × (resultado − alvo) / alvo | Compara a direção do erro entre alvos de durações diferentes. |
-| Erro absoluto relativo (%) | 100 × abs(resultado − alvo) / alvo | Compara a distância até o alvo, sem considerar a direção. |
+A tarefa continua sendo de **produção temporal**: a pessoa conhece o alvo, inicia a tentativa e toca em Finalizar quando acredita que esse tempo passou. A foto permanece estática durante a medição; não usamos vídeos. A imagem é preparada antes, sem ser mostrada antecipadamente. A tela ativa oculta alvo, progresso, relógio e categoria emocional. O botão Finalizar mantém a posição.
 
-A proposta de análise usa o erro relativo assinado como medida principal e o absoluto relativo como secundária. Compararemos presença de imagem, níveis de ativação e sua relação com o som e o alvo. As respostas de uma mesma pessoa não serão tratadas como participantes independentes. O método estatístico e o tamanho da amostra ainda precisam ser definidos.
+Áudio e referência de `performance.now()` começam no próximo quadro de renderização após a preparação. Isso não constitui calibração física da latência de tela e som. O servidor calcula os erros assinado e absoluto em ms e suas versões relativas ao alvo. Erro negativo significa finalizar antes; positivo, depois. A proposta mantém erro relativo assinado como medida principal e absoluto relativo como secundária; método inferencial e amostra ainda precisam ser definidos.
 
-Esta coleta terá **uma nova versão de protocolo**, separada do [Estudo A atual](../docs/estudo-a.md). Não converteremos sessões antigas nem usaremos os resultados antigos como único controle sem imagem: cada participante da nova versão fará suas próprias condições com e sem imagem.
+Troca de aba, saída ou falha de áudio/imagem interrompe a medição sem salvar resultado parcial. A retomada preserva a posição e as perguntas pendentes. Se a confirmação de salvamento se perder, a interface consulta o servidor antes de permitir nova tentativa. Os resultados numéricos só aparecem ao participante após o encerramento do questionário final, inclusive se pulado.
 
-## Entrada e identificação das experiências
+Concluir o audiovisual não desbloqueia o modo livre: esse requisito continua vinculado ao estudo simples e seus questionários. Os estudos mantêm sessões e consentimentos próprios.
 
-A tela inicial destaca, isoladamente, o **Estudo de percepção temporal audiovisual**. O cartão informa 36 tentativas, três blocos e pausas, sem antecipar as categorias emocionais das imagens. Abaixo de uma divisória, a seção **Outras experiências** reúne o **Estudo de percepção temporal simples** (Estudo A atual) e o **Modo livre**.
+## Revisão da equipe e piloto
 
-Os estudos terão progresso e conclusão independentes. O modo livre continua sendo desbloqueado pela conclusão do estudo simples e de seus questionários, conforme a regra atual; a parte 3 não substitui essa exigência.
+Antes da coleta oficial, revisar fluxo e CSV com a equipe e alinhar com o professor consentimento, público, amostra e análise. Fazer um piloto separado dos dados oficiais para avaliar clareza, duração, cansaço, funcionamento e percepção das fotos.
 
-Nesta etapa, o cartão audiovisual abre `/estudo-audiovisual`, uma apresentação com aviso de preparação e botão de participação desabilitado. Após a integração da coleta, a entrada deverá permitir participar ou continuar conforme a sessão real do participante. O estudo simples permanece em `/estudo-a`.
+As notas OASIS não garantem a mesma reação no nosso público. Conteúdo, cor e complexidade variam; diferenças não podem ser atribuídas exclusivamente à ativação. Confiança, agradabilidade e ansiedade são autorrelatos da tarefa ou do bloco, não medidas diretas da ativação de cada foto. Uma tentativa por combinação e três fotos limitam a generalização.
 
-O plano e a exportação devem identificar versão, participante pseudonimizado, condição sonora, condição visual, ID OASIS, alvo, bloco, ordem e resultado. Troca de aba, saída ou falha relevante cancela a tentativa sem salvar resultado parcial; a retomada preserva a posição planejada. O código da nova versão e os detalhes de persistência ainda serão definidos na implementação.
+## Consulta ao protocolo anterior
 
-## O que falta antes da coleta oficial
-
-- Fechar a alocação das ordens sonoras e rotações de imagens entre participantes e persistir o plano gerado. A restrição de ordem interna já foi escolhida e implementada.
-- Confirmar com o professor o protocolo e a análise, incluindo público, amostra e critérios de inclusão e exclusão.
-- Definir instruções, eventual familiarização e adaptação dos questionários, preservando a opção de não responder.
-- Implementar plano, apresentação visual, retomada, administração e exportação da nova versão.
-- Fazer um piloto para verificar duração, cansaço, funcionamento técnico e percepção das imagens pelo público. Identificar seus dados separadamente da coleta oficial.
-
-A seleção das imagens está definida, mas não comprova que elas produzirão os mesmos estados emocionais em todas as pessoas. Conteúdo, cor e complexidade também variam; diferenças entre grupos não demonstrarão, sozinhas, um efeito exclusivo da ativação. Com uma tentativa por combinação e apenas três imagens por categoria, a avaliação da consistência individual e a generalização para outras imagens também são limitadas.
-
-## Implementação — primeira rodada
-
-- [Gerador e catálogo](../backend/app/servicos/plano_estudo_visual.py): nove IDs OASIS, suas categorias e nomes de arquivo; geração das 36 posições com imagem definida e validação de categoria, alvo, som e bloco.
-- [Testes](../backend/testes/teste_plano_estudo_visual.py): matriz completa, distribuição das imagens, seis ordens sonoras, três rotações, restrições de sequência em 200 sorteios, existência dos arquivos e rejeição de parâmetros inválidos.
-- Verificação executada: `cd backend` e `python3 -m unittest testes.teste_plano_estudo_visual -v` — sete testes aprovados. A suíte existente com pytest não foi executada nesta rodada; pytest não está instalado no Python disponível.
-
-O gerador recebe a ordem sonora e a rotação explicitamente; ainda não cria sessões, grava resultados ou apresenta imagens ao participante. A integração deve salvar seu retorno uma única vez e recuperar esse mesmo plano nas retomadas. Nenhuma migração nem alteração do fluxo do Estudo A foi aplicada nesta rodada.
-
-## Implementação — segunda rodada
-
-Reorganizada a tela inicial com o audiovisual em destaque e as outras duas experiências abaixo da divisória. Criada a página de apresentação audiovisual, acessível a participantes identificados. Atualizados o nome do estudo simples e os textos que explicam o desbloqueio do modo livre. A coleta audiovisual permanece indisponível até a integração com o banco e a API.
-
-Verificação desta rodada: 45 testes do frontend aprovados, lint e build concluídos. Navegação e apresentação conferidas em Chrome, com dados fictícios, nas larguras de 1.440 e 390 pixels, sem rolagem horizontal.
+A matriz de 36 tentativas, a seleção original de nove fotos e as validações da V1 estão no [histórico do protocolo audiovisual V1](historico-protocolo-v1.md). Os registros continuam no banco, sem conversão para nove tentativas.
 
 ## Histórico de decisões
 
 | Data | Decisão |
 |---|---|
-| 06/12/2026 | Consolidado o planejamento discutido: imagens estáticas OASIS, três níveis de ativação e controle sem imagem, cruzados com três condições sonoras. |
-| 06/12/2026 | Corrigido o registro anterior: a retirada dos 15 s foi apenas uma ideia, não uma decisão. Mantidos 5, 10 e 15 s, com 36 tentativas em três blocos de 12 e três apresentações de cada imagem por participante. |
-| 06/12/2026 | Documentada a seleção das nove imagens; detalhes preservados em `imagens-escolhidas/escolha-das-imagens.md`. Definida a manutenção deste documento a cada alteração de planejamento. |
-| 06/12/2026 | Criadas a issue #5 e a branch local. Escolhida pelo usuário a restrição de não apresentar três categorias visuais ou três tempos-alvo iguais consecutivos dentro do bloco. Implementados e testados o catálogo e o gerador, ainda sem integração com a coleta. |
-| 06/12/2026 | Aprovados o nome “Estudo de percepção temporal audiovisual”, seu destaque na tela inicial e a seção “Outras experiências” com o estudo simples e o modo livre. Mantido o desbloqueio do jogo pela conclusão do estudo simples. Implementada a apresentação, com participação ainda indisponível. |
+| 07/12/2026 | Implementados migração 0007, API e plano V2, formulário de nove tentativas, seletor administrativo por versão e CSV com referência ESTUDO_A_V2; preservada a V1 arquivada. |
+| 07/12/2026 | Aprovada revisão para nove tentativas, apenas com fotos de alta ativação, mantendo três sons e alvos de 5, 10 e 15 s. Implementada como ESTUDO_AUDIOVISUAL_V2 nesta entrega. |
+| 07/12/2026 | Aprovado arquivamento das sessões V1 para consulta, sem continuação; a entrada oferece a V2 com consentimento próprio. |
+| 07/12/2026 | Definido ESTUDO_A_V2 como referência sem imagem. Mantida entrada livre; exigir estudo simples prévio fica registrado apenas como ideia futura. |
+| 06/12/2026 | Fixados quatro visuais, três sons e alvos de 5, 10 e 15 s: 36 tentativas. Retirar 15 s foi apenas uma ideia. |
+| 06/12/2026 | Selecionadas nove fotos OASIS; definido plano persistido, três blocos de 12 e restrição de três categorias ou alvos iguais consecutivos. |
+| 06/12/2026 | Aprovados contador exclusivo e ciclo de 18 alocações; mantidos os questionários e descartado treino extra. |
+| 06/12/2026 | Definidos audiovisual em destaque, outras experiências abaixo e desbloqueio do jogo pelo estudo simples. |
+| 06/12/2026 | Implementados fluxo completo, painel e CSV; mantidos análise de completas e acompanhamento parcial no padrão anterior. |
+| 06/12/2026 | Revisada a documentação contra o código, explicitando matriz por alvo e composição dos blocos; consolidados estado atual, validações e pendências. |

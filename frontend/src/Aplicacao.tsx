@@ -74,7 +74,7 @@ export function Aplicacao() {
         />
 
         <Route path="/estudo-a" element={participanteId ? <EstudoA participanteId={participanteId} /> : <Navigate to="/" replace />} />
-        <Route path="/estudo-audiovisual" element={participanteId ? <EstudoAudiovisual /> : <Navigate to="/" replace />} />
+        <Route path="/estudo-audiovisual" element={participanteId ? <EstudoAudiovisual key={participanteId} participanteId={participanteId} /> : <Navigate to="/" replace />} />
 
         {/* Links antigos levam à área de jogo, sem registrar novas tentativas oficiais. */}
         <Route path="/experimento/:tempo/:condicao" element={<Navigate to="/modo-livre" replace />} />

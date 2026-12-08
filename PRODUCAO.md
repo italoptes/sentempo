@@ -1,101 +1,81 @@
-# Deploy e Produção — Sentempo
+# Deploy e produção — Sentempo
 
-Este documento explica como o projeto é implantado em produção usando imagens Docker, GitHub Container Registry (GHCR) e GitHub Actions para Integração e Entrega Contínuas (CI/CD).
+Este documento descreve o fluxo configurado em
+[pipeline.yml](.github/workflows/pipeline.yml) e [compose.prod.yml](compose.prod.yml).
+Não confirma que uma branch já foi publicada: commit e push da branch do estudo
+não executam o deploy de produção.
 
-## Arquitetura de Deploy
+## Fluxo atual
 
-A arquitetura de produção do Sentempo consiste em:
-- **GitHub**: armazena o código fonte.
-- **GitHub Actions**: roda testes (CI) e cria as imagens Docker (CD).
-- **GitHub Container Registry (GHCR)**: hospeda as imagens prontas do frontend e backend.
-- **Servidor de Produção (Host Linux)**: um servidor remoto acessado por SSH onde a aplicação roda. Apenas as imagens prontas e a configuração de infraestrutura (`compose.prod.yml`, `.env`) residem nele. O código-fonte não é enviado para o servidor.
+1. Pull requests para `main` e pushes em `main` executam testes do backend,
+   testes/lint/build do frontend e builds Docker. O backend é verificado também
+   em PostgreSQL exclusivo para testes.
+2. Em `main`, após os checks, o workflow publica as imagens de backend e frontend
+   no GitHub Container Registry (GHCR), com tags `latest` e SHA curto do commit.
+3. O job de deploy roda em um **runner self-hosted Linux X64**, no ambiente
+   `production`. Ele copia o Compose para `/opt/sentempo`, atualiza `VERSAO` no
+   `.env` existente, baixa as imagens e executa `docker compose up -d`.
+4. O healthcheck consulta `http://127.0.0.1:8080/api/saude` por até 60 segundos.
 
-```
-[GitHub] --(push main)--> [GitHub Actions] --(build)--> [GHCR]
-                                 |
-                          (deploy ssh)
-                                 v
-                        [Servidor de Produção] <--(pull imagens)-- [GHCR]
-```
+O workflow atual **não usa uma ação de deploy via SSH nem os secrets
+`SERVIDOR_*`**. SSH pode ser usado pela equipe para manutenção, mas não é o
+mecanismo de deploy implementado no pipeline.
 
-## Configuração Inicial do Servidor
+## Requisitos do ambiente
 
-Antes do primeiro deploy, prepare o servidor via SSH:
+- Runner self-hosted com as labels `Linux` e `X64`, acesso ao Docker e permissão
+  de escrita em `/opt/sentempo`.
+- Ambiente `production` configurado no GitHub, com as regras de acesso adotadas
+  pela equipe. Os jobs de publicação e deploy usam `GITHUB_TOKEN` para o GHCR.
+- Arquivo `/opt/sentempo/.env` configurado a partir de [.env.exemplo](.env.exemplo),
+  com credenciais próprias do ambiente, URL do banco, chave JWT, CORS e `VERSAO`.
+  O pipeline preserva o arquivo e altera apenas a versão.
 
-### 1. Criar estrutura de diretórios e ajustar permissões
-Execute no servidor:
-```bash
-sudo mkdir -p /opt/sentempo/backups
-sudo mkdir -p /opt/sentempo/scripts
-sudo chown -R $USER:$USER /opt/sentempo
-```
-*Nota: O usuário (`$USER`) que for associado ao GitHub Actions deve conseguir executar os comandos do `docker compose` sem usar `sudo`.*
+As imagens usadas são `ghcr.io/${OWNER}/sentempo-backend:${VERSAO}` e
+`ghcr.io/${OWNER}/sentempo-frontend:${VERSAO}`. O Compose assume `italoptes` e
+`latest` quando essas variáveis não são fornecidas; o pipeline informa o owner
+do repositório e o SHA publicado.
 
-### 2. Criar Chave SSH para o GitHub Actions
-Gere uma chave exclusiva para o pipeline do GitHub Actions acessar seu servidor:
-```bash
-ssh-keygen -t ed25519 -C "sentempo-github-actions" -f ~/.ssh/sentempo_github_actions
-```
-- Copie o conteúdo da chave pública (`~/.ssh/sentempo_github_actions.pub`) e adicione ao final do arquivo `~/.ssh/authorized_keys` no servidor.
-- Copie o conteúdo da chave privada (`~/.ssh/sentempo_github_actions`) para ser usado no GitHub (nunca versione essa chave no repositório!).
+O PostgreSQL usa o volume persistente `sentempo_dados_postgres`. O proxy Nginx do
+frontend expõe apenas `127.0.0.1:8080` no Compose de produção. Domínio, certificado
+e proxy HTTPS externo dependem da configuração do host e não são provisionados
+por esse Compose.
 
-### 3. Configurar o `.env` de Produção
-Crie o arquivo `/opt/sentempo/.env` com as configurações reais, baseadas no `.env.exemplo`. **Importante**: inclua `VERSAO=latest`. O GitHub Actions nunca substitui esse arquivo, ele apenas o atualiza com a versão recém implantada.
+## Migrações e o novo estudo
 
-### 4. Próximos Passos de Infraestrutura
-> **Nota:** Não configuramos Nginx ou Certbot (HTTPS) neste repositório. O proxy do Docker apenas expõe a porta interna `127.0.0.1:8080`. O próximo passo (após informar domínio e DNS) será configurar o Nginx do próprio servidor Host para fazer proxy reverso para essa porta local com HTTPS.
+O [script de inicialização](backend/iniciar.sh) executa `alembic upgrade head`
+antes de iniciar a API. A migração `0006_estudo_audiovisual` adiciona as tabelas e
+o contador da parte 3 sem converter os dados antigos. A `0007_audiovisual_nove`
+habilita a V2 de nove tentativas, preserva a V1 arquivada e seu contador e
+vincula as tentativas à versão da sessão. API e frontend devem ser publicados
+juntos; páginas antigas recebem 409 ao tentar gravar e precisam ser atualizadas. As fotos selecionadas já
+integram o build do frontend; o ZIP completo do OASIS não é necessário no servidor.
 
-## Configurando o Repositório no GitHub (Secrets)
+O código da parte 3 foi validado em bancos descartáveis. Antes da coleta oficial,
+a equipe ainda deve revisar a versão, conferir o CSV e fazer um piloto separado
+dos dados oficiais. Publicar o software não constitui aprovação do protocolo.
 
-Para que o GitHub Actions consiga acessar seu servidor, cadastre as variáveis na aba **Settings > Secrets and variables > Actions**:
+## Rollback e diagnóstico
 
-- `SERVIDOR_HOST`: IP ou domínio do servidor de produção (ex: `198.51.100.22`).
-- `SERVIDOR_USUARIO`: Nome de usuário para conexão SSH (ex: `ubuntu`).
-- `SERVIDOR_PORTA`: Porta do SSH (normalmente `22`).
-- `SERVIDOR_CHAVE_SSH`: A chave privada SSH (`sentempo_github_actions`) que geramos no passo anterior.
+Não há rollback automático. Se o healthcheck falhar, o job sinaliza erro, mas a
+nova versão pode já estar em execução. Para voltar a uma imagem anterior,
+configure `OWNER` conforme o repositório e use o SHA desejado:
 
-Você também precisará configurar o `Environment` no GitHub chamado **`production`**. 
-
-## Imagens Finais e GHCR
-
-As imagens do projeto seguem o padrão (tudo em minúsculo):
-- **Backend**: `ghcr.io/seu_owner/sentempo-backend`
-- **Frontend**: `ghcr.io/seu_owner/sentempo-frontend`
-Elas ganham duas tags a cada deploy: `latest` e o SHA do commit (ex: `a31bf92`).
-
-### Público vs Privado
-- **Imagens Públicas**: Se as imagens estiverem públicas (menu de Packages do GitHub), o servidor faz pull automático sem problemas.
-- **Imagens Privadas**: Se você preferir mantê-las privadas, é necessário autenticar o servidor manualmente **antes do primeiro deploy**. Gere um PAT (Personal Access Token) no GitHub e execute no servidor:
-```bash
-echo "SEU_CR_PAT" | docker login ghcr.io -u SEU_USUARIO_GITHUB --password-stdin
-```
-
-## Deploy Automático
-
-O workflow `pipeline.yml` unificou as rotinas de Integração (CI) e Entrega (CD):
-1. **Testes e Build**: Garante que os testes backend e frontend passem, executa o lint e valida que as imagens buildam com sucesso.
-2. **Push no GHCR**: Apenas após sucesso no CI (na branch `main`), envia as imagens com a tag SHA para o GHCR.
-3. **Deploy SSH**: Conecta ao servidor, atualiza `VERSAO=<sha-curto>` no `.env` e roda o `docker compose up -d`.
-4. **Healthcheck (Polling)**: Testa a API `http://127.0.0.1:8080/api/saude` a cada 5 segundos (por até 60s) para garantir que a aplicação subiu.
-
-## Rollback
-
-**O rollback automático NÃO está implementado.** 
-Se o healthcheck do workflow falhar, o job finaliza com erro. No entanto, a versão nova que falhou pode já estar rodando no servidor.
-
-Para fazer rollback, o processo é **manual** e seguro graças às tags SHA geradas:
-1. Acesse o servidor via SSH.
-2. Identifique o SHA do commit anterior ou uma tag funcional.
-3. Altere o `.env` ou rode os comandos:
 ```bash
 cd /opt/sentempo
-export VERSAO=<sha-anterior>
-
+export VERSAO='SHA_DO_COMMIT_ANTERIOR'
 docker compose -f compose.prod.yml pull
 docker compose -f compose.prod.yml up -d
 ```
 
-## Logs e Diagnóstico
-- **Logs da API**: `docker compose -f compose.prod.yml logs backend`
-- **Logs do Banco**: `docker compose -f compose.prod.yml logs banco`
-- **Reinício**: `docker compose -f compose.prod.yml restart`
+Voltar a imagem **não desfaz migrações**. Verifique a compatibilidade da versão
+anterior com o banco; a migração 0007 não é compatível com gravações da API V1
+e seu downgrade é recusado se houver sessões V2. O downgrade da 0006 também
+é recusado se houver sessões audiovisuais,
+para impedir perda da coleta. Preserve os backups e o volume do banco.
+
+```bash
+docker compose -f compose.prod.yml logs backend
+docker compose -f compose.prod.yml logs banco
+docker compose -f compose.prod.yml logs proxy
+```
