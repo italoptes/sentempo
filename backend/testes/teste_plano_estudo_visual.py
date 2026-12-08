@@ -2,6 +2,7 @@
 
 import random
 import unittest
+import pytest
 from collections import Counter
 from dataclasses import replace
 from itertools import permutations, product
@@ -12,7 +13,7 @@ from app.servicos.plano_estudo_visual import (
     CONDICOES_VISUAIS,
     IMAGENS,
     TEMPOS_ALVO_MS,
-    gerar_plano_visual,
+    gerar_plano_visual, VERSAO_HISTORICA, VERSAO_ATUAL,
 )
 
 
@@ -21,7 +22,7 @@ class TestePlanoEstudoVisual(unittest.TestCase):
         return gerar_plano_visual(
             ordem_sonora=ordem,
             rotacao_imagens=rotacao,
-            sorteador=random.Random(semente),
+            sorteador=random.Random(semente), versao_protocolo=VERSAO_HISTORICA,
         )
 
     def test_matriz_completa_blocos_e_imagens_equilibradas(self):
@@ -95,3 +96,30 @@ class TestePlanoEstudoVisual(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_v2_nove_tentativas_equilibradas_em_todas_as_alocacoes():
+    for ordem in permutations(CONDICOES_SONORAS):
+        for rotacao in range(3):
+            plano = gerar_plano_visual(ordem_sonora=ordem, rotacao_imagens=rotacao)
+            assert len(plano) == 9
+            assert {p.versao_protocolo for p in plano} == {VERSAO_ATUAL}
+            assert {p.condicao_visual for p in plano} == {"ALTA"}
+            assert Counter(p.imagem_id for p in plano) == {"I704": 3, "I662": 3, "I476": 3}
+            for bloco in (1, 2, 3):
+                itens = [p for p in plano if p.bloco == bloco]
+                assert {p.tempo_alvo_ms for p in itens} == set(TEMPOS_ALVO_MS)
+                assert len({p.imagem_id for p in itens}) == 3
+            for imagem in ("I704", "I662", "I476"):
+                itens = [p for p in plano if p.imagem_id == imagem]
+                assert {p.tempo_alvo_ms for p in itens} == set(TEMPOS_ALVO_MS)
+                assert {p.condicao_sonora for p in itens} == set(CONDICOES_SONORAS)
+
+
+def test_v2_rejeita_visual_historico_e_rotacoes_cobrem_todas_as_fotos():
+    planos = [gerar_plano_visual(ordem_sonora=CONDICOES_SONORAS, rotacao_imagens=r) for r in range(3)]
+    with pytest.raises(ValueError):
+        replace(planos[0][0], condicao_visual="SEM_IMAGEM", imagem_id=None)
+    for som, tempo in product(CONDICOES_SONORAS, TEMPOS_ALVO_MS):
+        assert {next(p.imagem_id for p in plano if (p.condicao_sonora, p.tempo_alvo_ms) == (som, tempo))
+                for plano in planos} == {"I704", "I662", "I476"}

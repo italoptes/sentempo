@@ -7,9 +7,11 @@ import { AcessoModoLivre } from '../componentes/AcessoModoLivre';
 import { EstudoAudiovisual } from '../paginas/EstudoAudiovisual';
 import { TituloPagina } from '../componentes/TituloPagina';
 import { criarTempoPersonalizado, obterStatusModoLivre } from '../servicos/modo_livre';
+import { criarAudiovisual } from '../servicos/estudo_audiovisual';
 import type { ParticipanteDetalhe } from '../tipos/participante';
 
 vi.mock('../servicos/modo_livre', () => ({ obterStatusModoLivre: vi.fn(), criarTempoPersonalizado: vi.fn(), excluirTempoPersonalizado: vi.fn() }));
+vi.mock('../servicos/estudo_audiovisual', async importar => ({ ...await importar<typeof import('../servicos/estudo_audiovisual')>(), consultarAudiovisual: vi.fn().mockResolvedValue(null), criarAudiovisual: vi.fn() }));
 const participante: ParticipanteDetalhe = { id: 'p1', nome: 'Ana', codigo: '0042', novo_participante: false,
   progresso: { concluidas: 9, total: 9 }, combinacoes: [], tentativas: [], tentativas_livres: [] };
 const recarregar = vi.fn().mockResolvedValue(undefined);
@@ -44,25 +46,25 @@ it('destaca o audiovisual e mantém o simples e o jogo em outras experiências',
   render(<MemoryRouter><Inicio participante={participante} modoLivre={{ desbloqueado: false, tempos: [] }} tutorialAberto={false} onFecharTutorial={vi.fn()} onSair={vi.fn()} onRecarregar={recarregar} /></MemoryRouter>);
   const principal = screen.getByRole('region', { name: 'Estudo de percepção temporal audiovisual' });
   const outras = screen.getByRole('region', { name: 'Outras experiências' });
-  expect(within(principal).getByRole('link', { name: 'Conhecer o estudo' }).getAttribute('href')).toBe('/estudo-audiovisual');
+  expect(within(principal).getByRole('link', { name: 'Participar do estudo audiovisual' }).getAttribute('href')).toBe('/estudo-audiovisual');
   expect(within(outras).getByRole('heading', { name: 'Estudo de percepção temporal simples' })).toBeTruthy();
   expect(within(outras).getByRole('heading', { name: 'Modo livre' })).toBeTruthy();
   expect(within(outras).queryByRole('heading', { name: 'Estudo de percepção temporal audiovisual' })).toBeNull();
 });
 
-it('abre a apresentação audiovisual sem iniciar uma coleta ou redirecionar para o simples', () => {
+it('abre a preparação audiovisual sem criar sessão antes do consentimento e áudio', async () => {
   render(<MemoryRouter initialEntries={['/inicio']}>
     <TituloPagina />
     <Routes>
       <Route path="/inicio" element={<Inicio participante={participante} modoLivre={{ desbloqueado: true, tempos: [] }} tutorialAberto={false} onFecharTutorial={vi.fn()} onSair={vi.fn()} onRecarregar={recarregar} />} />
-      <Route path="/estudo-audiovisual" element={<EstudoAudiovisual />} />
+      <Route path="/estudo-audiovisual" element={<EstudoAudiovisual participanteId="p1" />} />
     </Routes>
   </MemoryRouter>);
-  fireEvent.click(screen.getByRole('link', { name: 'Conhecer o estudo' }));
-  expect(screen.getByRole('heading', { name: 'Estudo em preparação' })).toBeTruthy();
-  expect((screen.getByRole('button', { name: 'Participar do estudo — em breve' }) as HTMLButtonElement).disabled).toBe(true);
+  fireEvent.click(screen.getByRole('link', { name: 'Participar do estudo audiovisual' }));
+  expect((await screen.findByRole('button', { name: 'Iniciar participação' }) as HTMLButtonElement).disabled).toBe(true);
+  expect(criarAudiovisual).not.toHaveBeenCalled();
   expect(document.title).toBe('Estudo de percepção temporal audiovisual — Sentempo');
-  fireEvent.click(screen.getByRole('link', { name: 'Voltar às experiências' }));
+  fireEvent.click(screen.getByRole('link', { name: 'Voltar ao início' }));
   expect(screen.getByRole('region', { name: 'Outras experiências' })).toBeTruthy();
 });
 
